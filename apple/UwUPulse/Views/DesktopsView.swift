@@ -17,7 +17,7 @@ struct DesktopsView: View {
                         title: "No desktop paired yet",
                         message: "Open UwUPulse on your computer and choose “Pair iPhone”. Then scan the QR code or pick the computer below.",
                         symbol: "desktopcomputer",
-                        action: QRScannerView.isSupported ? ("Scan QR code", "qrcode.viewfinder", openScanner) : nil
+                        action: QRScannerView.isSupported ? ("Scan QR code", "qrcode.viewfinder", { openScanner() }) : nil
                     )
                     .frame(maxWidth: .infinity)
                     if let scanError {
@@ -54,7 +54,7 @@ struct DesktopsView: View {
                 }
 
                 Section {
-                    Button("Scan QR code", systemImage: "qrcode.viewfinder", action: openScanner)
+                    Button("Scan QR code", systemImage: "qrcode.viewfinder") { openScanner() }
                         .foregroundStyle(Palette.pinkInk)
                         .disabled(!QRScannerView.isSupported)
                     if let scanError {
