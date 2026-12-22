@@ -16,7 +16,7 @@ Nyu as a heart with a pulse line, on the pink suite tile.
 ```sh
 pnpm --filter @uwupulse/desktop icons   # Tauri icons -> apps/desktop/src-tauri/icons/
 node apple/scripts/app-icons.mjs        # iOS + watchOS AppIcon.png (1024, no alpha)
-node apple/scripts/nyu-art.mjs          # Nyu-happy/-sleepy/-sad imagesets for the iOS app
 ```
 
 `assets/icon.svg` is a copy of `uwupulse-app-icon.svg`; copy it again after changes.
+So is `AppSymbol.imageset/AppSymbol.svg` in the iOS app, of `uwupulse-symbol.svg`.

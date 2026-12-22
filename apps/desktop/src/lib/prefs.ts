@@ -1,12 +1,13 @@
 /**
  * The window's own preferences (language, look, updates), kept in
  * localStorage under `uwupulse.settings` — the key /boot.js reads before the
- * first paint for theme, contrast and motion (vite.config.ts); the font goes
+ * first paint for theme, accent, contrast and motion (vite.config.ts); the font goes
  * on in main.tsx (lib/appearance.ts). Server settings live in the core
  * (api.getSettings).
  */
 
 import type {
+  Accent,
   ContrastSetting,
   FontChoice,
   MotionSetting,
@@ -21,6 +22,7 @@ export type UpdateChannel = 'stable' | 'beta';
 export interface Prefs {
   language: LanguageSetting;
   theme: ThemeSetting;
+  accent: Accent;
   contrast: ContrastSetting;
   motion: MotionSetting;
   /** The UI font, only on this computer. */
@@ -39,6 +41,7 @@ export const PREFS_KEY = 'uwupulse.settings';
 // tests can load it in plain Node.
 const LANGUAGES = ['system', 'de', 'en'] as const;
 const THEMES = ['system', 'light', 'dark'] as const;
+const ACCENTS = ['pink', 'violet', 'blue', 'teal', 'graphite'] as const;
 const CONTRASTS = ['system', 'normal', 'high'] as const;
 const MOTIONS = ['system', 'on', 'off'] as const;
 const FONTS = ['uwu', 'manrope', 'rubik', 'dmsans', 'system'] as const;
@@ -54,6 +57,7 @@ export function defaults(version = ''): Prefs {
   return {
     language: 'system',
     theme: 'system',
+    accent: 'pink',
     contrast: 'system',
     motion: 'system',
     font: 'uwu',
@@ -80,6 +84,7 @@ export function parsePrefs(raw: string | null, version = ''): Prefs {
   return {
     language: pick(LANGUAGES, stored.language, base.language),
     theme: pick(THEMES, stored.theme, base.theme),
+    accent: pick(ACCENTS, stored.accent, base.accent),
     contrast: pick(CONTRASTS, stored.contrast, base.contrast),
     motion: pick(MOTIONS, stored.motion, base.motion),
     font: pick(FONTS, stored.font, base.font),

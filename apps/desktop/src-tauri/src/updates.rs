@@ -622,6 +622,22 @@ pub fn set_channel(app: &AppHandle, channel: Channel) {
         *current = channel;
         log::info!("update channel: {channel:?}");
     }
+    drop(current);
+    // Leaving beta also means not getting the beta that already waits.
+    if channel == Channel::Stable {
+        let mut ready = state.ready.lock();
+        if ready.as_ref().is_some_and(|u| is_prerelease(&u.version)) {
+            log::info!("dropping the waiting beta");
+            *ready = None;
+            if let Some(dir) = updates_dir(app) {
+                let _ = std::fs::remove_file(dir.join(PENDING));
+            }
+        }
+    }
+}
+
+fn is_prerelease(version: &str) -> bool {
+    semver::Version::parse(version).is_ok_and(|v| !v.pre.is_empty())
 }
 
 pub fn set_auto(app: &AppHandle, on: bool) {
@@ -766,6 +782,13 @@ pub fn start(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn prereleases_are_told_apart() {
+        assert!(is_prerelease("1.2.0-beta.1"));
+        assert!(!is_prerelease("1.2.0"));
+        assert!(!is_prerelease("nonsense"));
+    }
 
     #[test]
     fn a_beta_build_starts_on_the_beta_channel() {

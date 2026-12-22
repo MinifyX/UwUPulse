@@ -22,6 +22,7 @@ test('parsePrefs: keeps valid values and drops unknown ones', () => {
     JSON.stringify({
       language: 'en',
       theme: 'dark',
+      accent: 'teal',
       contrast: 'high',
       motion: 'off',
       font: 'rubik',
@@ -33,6 +34,7 @@ test('parsePrefs: keeps valid values and drops unknown ones', () => {
   assert.deepEqual(prefs, {
     language: 'en',
     theme: 'dark',
+    accent: 'teal',
     contrast: 'high',
     motion: 'off',
     font: 'rubik',
@@ -42,9 +44,17 @@ test('parsePrefs: keeps valid values and drops unknown ones', () => {
   });
 
   const odd = parsePrefs(
-    JSON.stringify({ theme: 'neon', font: 'comic', textSize: 3, autoUpdate: 'yes', extra: 1 }),
+    JSON.stringify({
+      theme: 'neon',
+      accent: 'gold',
+      font: 'comic',
+      textSize: 3,
+      autoUpdate: 'yes',
+      extra: 1,
+    }),
   );
   assert.equal(odd.theme, 'system');
+  assert.equal(odd.accent, 'pink');
   assert.equal(odd.font, 'uwu');
   assert.equal(odd.textSize, 'system');
   assert.equal(odd.autoUpdate, true);

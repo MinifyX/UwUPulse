@@ -311,3 +311,51 @@ async fn silent_connection_is_closed() {
     .await;
     assert_eq!(ok.status, 200);
 }
+
+/// Watch and strap at the same time: the first one stays on screen, the other
+/// only updates its own entry.
+#[tokio::test]
+async fn a_second_source_does_not_take_over() {
+    let env = start().await;
+    let sample = |bpm, src| HrSample {
+        ts: 1_700_000_000_000,
+        bpm,
+        src,
+        dev: "Test".into(),
+    };
+    env.pulse.push_sample("phone", sample(70, Src::Watch));
+    env.pulse.push_sample("strap", sample(140, Src::Ble));
+    // One phone can relay both, under one ID.
+    env.pulse.push_sample("phone", sample(141, Src::Ble));
+    let current = env.pulse.state().current.unwrap();
+    assert_eq!((current.bpm, current.src), (70, Src::Watch));
+    env.pulse.push_sample("phone", sample(71, Src::Watch));
+    assert_eq!(env.pulse.state().current.unwrap().bpm, 71);
+    env.pulse.shutdown().await;
+}
+
+/// With the port taken, everything but the port can still be changed.
+#[tokio::test]
+async fn settings_save_while_the_port_is_taken() {
+    let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = taken.local_addr().unwrap().port();
+    let dir = tempfile::tempdir().unwrap();
+    let config = dir.path().join("config");
+    std::fs::create_dir_all(&config).unwrap();
+    std::fs::write(
+        config.join("settings.json"),
+        format!(r#"{{"lanEnabled":false,"port":{port}}}"#),
+    )
+    .unwrap();
+    let mut opts = uwupulse_core::PulseOptions::new(config, dir.path().join("data"));
+    opts.bonjour = false;
+    let pulse = uwupulse_core::Pulse::start(opts).await.unwrap();
+    assert!(pulse.server_info().error.is_some());
+    let mut s = pulse.settings();
+    s.record_sessions = !s.record_sessions;
+    let saved = pulse.set_settings(s).await.unwrap();
+    assert_eq!(saved.record_sessions, s.record_sessions);
+    assert_eq!(pulse.settings().record_sessions, s.record_sessions);
+    assert!(pulse.server_info().error.is_some());
+    pulse.shutdown().await;
+}

@@ -80,6 +80,8 @@ final class StrapManager: NSObject {
     func connect(_ item: Found) {
         guard let central, let target = central.retrievePeripherals(withIdentifiers: [item.id]).first else { return }
         stopScan()
+        reconnectTask?.cancel()
+        lastMeasurement = nil
         if let peripheral, peripheral.identifier != target.identifier { central.cancelPeripheralConnection(peripheral) }
         savedStrapID = target.identifier
         UserDefaults.standard.set(target.identifier.uuidString, forKey: Self.savedKey)
@@ -131,9 +133,20 @@ extension StrapManager: @preconcurrency CBCentralManagerDelegate {
         bluetoothState = central.state
         if central.state == .poweredOn {
             if isScanning { startScan() }
-            reconnectSaved()
+            if let peripheral, connectionState != .disconnected {
+                // Restored after a relaunch: its services and notifications have to be set up again.
+                if peripheral.state == .connected {
+                    peripheral.discoverServices([Self.hrService])
+                    onStateChange?()
+                } else {
+                    connect(peripheral)
+                }
+            } else {
+                reconnectSaved()
+            }
         } else {
             connectionState = .disconnected
+            lastMeasurement = nil
             onStateChange?()
         }
     }
@@ -182,6 +195,7 @@ extension StrapManager: @preconcurrency CBCentralManagerDelegate {
     private func scheduleReconnect(_ lost: CBPeripheral) {
         guard lost.identifier == peripheral?.identifier else { return }
         connectionState = .disconnected
+        lastMeasurement = nil
         onStateChange?()
         guard savedStrapID == lost.identifier else { return }
         reconnectTask?.cancel()

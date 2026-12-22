@@ -16,6 +16,8 @@ final class PhoneWorkoutManager: NSObject {
     private(set) var watchPaired = false
     private(set) var watchAppInstalled = false
     private(set) var authorizationRequested = false
+    /// The user declined Health access; only they can change that, in the Health app.
+    private(set) var healthDenied = false
 
     @ObservationIgnored var onHeartRate: ((WatchHeartRate) -> Void)?
     @ObservationIgnored var onStateChange: (() -> Void)?
@@ -23,6 +25,12 @@ final class PhoneWorkoutManager: NSObject {
     private let healthStore = HKHealthStore()
     private var mirroredSession: HKWorkoutSession?
     private var startTimeout: Task<Void, Never>?
+    private var stopTimeout: Task<Void, Never>?
+    private var staleTimeout: Task<Void, Never>?
+    /// The user stopped a start the watch had not answered yet: end it when it does.
+    private var cancelledStartAt: Date?
+    /// Samples still on their way right after a stop must not look like a new workout.
+    private var endedAt: Date?
     /// Newest watch sample forwarded; the same sample arrives on both channels.
     private var lastWatchTs: Int64 = 0
 
@@ -54,6 +62,7 @@ final class PhoneWorkoutManager: NSObject {
                 try await healthStore.requestAuthorization(toShare: share, read: read)
             }
             authorizationRequested = true
+            healthDenied = healthStore.authorizationStatus(for: HKObjectType.workoutType()) == .sharingDenied
         } catch {
             lastError = error.localizedDescription
         }
@@ -63,14 +72,24 @@ final class PhoneWorkoutManager: NSObject {
     func startWorkout() async {
         guard phase == .idle else { return }
         lastError = nil
+        cancelledStartAt = nil
+        endedAt = nil
         phase = .starting
         notify()
         await requestAuthorizationIfNeeded()
+        // Stopped while the Health sheet was open.
+        guard phase == .starting else { return }
+        guard !healthDenied else {
+            phase = .idle
+            notify()
+            return
+        }
         let config = HKWorkoutConfiguration()
         config.activityType = .other
         config.locationType = .indoor
         do {
             try await healthStore.startWatchApp(toHandle: config)
+            guard phase == .starting else { return }
             // If no mirrored session arrives, fall back to idle.
             startTimeout?.cancel()
             startTimeout = Task { [weak self] in
@@ -81,6 +100,7 @@ final class PhoneWorkoutManager: NSObject {
                 self.notify()
             }
         } catch {
+            guard phase == .starting else { return }
             phase = .idle
             lastError = error.localizedDescription
             notify()
@@ -89,20 +109,29 @@ final class PhoneWorkoutManager: NSObject {
 
     /// Asks the watch to end (and discard) the workout.
     func stopWorkout() async {
+        guard phase != .stopping else { return }
+        startTimeout?.cancel()
         guard let session = mirroredSession else {
             // Running without a mirror (heard only over WatchConnectivity): ask the watch directly.
-            let link = WCSession.default
-            if WCSession.isSupported(), link.activationState == .activated, link.isReachable {
-                link.sendMessage(
-                    [WorkoutChannelMessage.watchConnectivityKey: WorkoutChannelMessage.command(.stop).encoded()],
-                    replyHandler: nil, errorHandler: nil)
-            }
-            phase = .idle
-            notify()
+            if phase == .starting { cancelledStartAt = .now }
+            askWatchToStop()
+            sessionEnded()
             return
         }
+        await stop(session)
+    }
+
+    private func stop(_ session: HKWorkoutSession) async {
         phase = .stopping
         notify()
+        stopTimeout?.cancel()
+        stopTimeout = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(10))
+            guard !Task.isCancelled, let self, self.phase == .stopping else { return }
+            self.askWatchToStop()
+            self.sessionEnded()
+            self.lastError = String(localized: "The watch did not answer. Stop the workout on your watch.")
+        }
         do {
             try await session.sendToRemoteWorkoutSession(data: WorkoutChannelMessage.command(.stop).encoded())
         } catch {
@@ -111,19 +140,63 @@ final class PhoneWorkoutManager: NSObject {
         }
     }
 
+    private func askWatchToStop() {
+        let link = WCSession.default
+        guard WCSession.isSupported(), link.activationState == .activated, link.isReachable else { return }
+        link.sendMessage(
+            [WorkoutChannelMessage.watchConnectivityKey: WorkoutChannelMessage.command(.stop).encoded()],
+            replyHandler: nil, errorHandler: nil)
+    }
+
+    /// True once for a start the user stopped before the watch answered.
+    private func takeCancelledStart() -> Bool {
+        guard let at = cancelledStartAt else { return false }
+        cancelledStartAt = nil
+        return Date.now.timeIntervalSince(at) < 60
+    }
+
     private func adopt(_ session: HKWorkoutSession) {
         startTimeout?.cancel()
+        staleTimeout?.cancel()
         mirroredSession = session
         session.delegate = self
+        if takeCancelledStart() {
+            Task { await stop(session) }
+            return
+        }
         phase = .running
         lastError = nil
         notify()
     }
 
     private func sessionEnded() {
+        stopTimeout?.cancel()
+        staleTimeout?.cancel()
         mirroredSession = nil
+        endedAt = .now
         phase = .idle
         notify()
+    }
+
+    /// The mirrored channel is gone, but the watch may still measure and send over
+    /// WatchConnectivity: only silence ends the workout here.
+    private func mirrorLost() {
+        mirroredSession = nil
+        if phase == .running { armStaleTimeout() } else { sessionEnded() }
+    }
+
+    private func armStaleTimeout() {
+        staleTimeout?.cancel()
+        staleTimeout = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(45))
+            guard !Task.isCancelled, let self, self.phase == .running, self.mirroredSession == nil else { return }
+            self.sessionEnded()
+        }
+    }
+
+    /// Whether a callback belongs to the session in use, not to an older one.
+    private func isCurrent(_ id: ObjectIdentifier) -> Bool {
+        mirroredSession.map { ObjectIdentifier($0) } == id
     }
 
     private func notify() { onStateChange?() }
@@ -134,12 +207,20 @@ final class PhoneWorkoutManager: NSObject {
             case .heartRate(let hr):
                 guard LinkLimits.isValidBPM(hr.bpm), hr.ts > lastWatchTs else { continue }
                 lastWatchTs = hr.ts
+                if phase == .stopping { continue }
+                if phase == .idle, let endedAt, Date.now.timeIntervalSince(endedAt) < 5 { continue }
+                if takeCancelledStart() {
+                    askWatchToStop()
+                    endedAt = .now
+                    continue
+                }
                 if phase == .idle || phase == .starting {
                     // Relaunched in the background, or the mirror has not (re)arrived yet.
                     startTimeout?.cancel()
                     phase = .running
                     notify()
                 }
+                if mirroredSession == nil { armStaleTimeout() }
                 onHeartRate?(hr)
             case .command(.stop):
                 // The watch ended the workout; only matters when no mirrored session tells us.
@@ -163,14 +244,21 @@ extension PhoneWorkoutManager: HKWorkoutSessionDelegate {
         from fromState: HKWorkoutSessionState, date: Date
     ) {
         guard toState == .ended || toState == .stopped else { return }
+        let id = ObjectIdentifier(workoutSession)
         Task { @MainActor in
+            guard self.isCurrent(id) else { return }
             if toState == .ended { self.sessionEnded() } else { self.phase = .stopping; self.notify() }
         }
     }
 
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
         let message = error.localizedDescription
-        Task { @MainActor in self.lastError = message }
+        let id = ObjectIdentifier(workoutSession)
+        Task { @MainActor in
+            guard self.isCurrent(id) else { return }
+            self.mirrorLost()
+            self.lastError = message
+        }
     }
 
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didReceiveDataFromRemoteWorkoutSession data: [Data]) {
@@ -179,7 +267,11 @@ extension PhoneWorkoutManager: HKWorkoutSessionDelegate {
     }
 
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didDisconnectFromRemoteDeviceWithError error: Error?) {
-        Task { @MainActor in self.sessionEnded() }
+        let id = ObjectIdentifier(workoutSession)
+        Task { @MainActor in
+            guard self.isCurrent(id) else { return }
+            self.mirrorLost()
+        }
     }
 }
 

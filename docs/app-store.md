@@ -55,7 +55,7 @@ Texte für App Store Connect (App-ID 6828874328). Sprachen: Englisch (Primär), 
 >
 > Requires the free UwUPulse desktop app on a computer in the same network.
 
-**What's new (1.0.0):** `First release.`
+**What's new:** `First release.` (nur falls App Store Connect danach fragt; bei der ersten Version tut es das nicht)
 
 ## Deutsch
 
@@ -94,28 +94,94 @@ Texte für App Store Connect (App-ID 6828874328). Sprachen: Englisch (Primär), 
 >
 > Benötigt die kostenlose UwUPulse-Desktop-App auf einem Computer im selben Netzwerk.
 
-**Neu (1.0.0):** `Erste Version.`
+**Neu:** `Erste Version.`
 
-## Hinweise für das App Review (Englisch)
+## TestFlight
 
-> UwUPulse forwards heart rate to the free companion desktop app (github.com/MinifyX/UwUPulse/releases) on the same local network; there is no server or account. To test without a computer: open the app, allow Health access, and start a session from the Apple Watch app or connect any Bluetooth heart rate strap — the live BPM is shown on the iPhone home screen. Pairing with a computer needs the desktop app, which shows a QR code under Devices → Pair phone. HealthKit is used only to run a workout session on the Watch for live heart rate; the workout is discarded and nothing is written to Health. Background Bluetooth keeps a connected chest strap streaming while the phone is locked.
+Actions → **TestFlight** → *Run workflow* auf `main` baut iPhone- und Watch-App mit Xcode 27, signiert sie und lädt sie hoch. Zur Prüfung eingereicht wird dabei nichts. Einmalig nötige Repository-Secrets (dieselben Werte wie bei UwUMail):
+
+| Secret | Inhalt |
+|---|---|
+| `APPLE_DISTRIBUTION_P12` | Zertifikat „Apple Distribution“ als .p12, Base64 |
+| `APPLE_P12_PASSWORD` | Passwort der .p12 |
+| `APPLE_ASC_KEY_P8` | App-Store-Connect-API-Schlüssel (Inhalt der .p8), Rolle App Manager |
+| `APPLE_ASC_KEY_ID`, `APPLE_ASC_ISSUER_ID` | Kennungen dazu |
+
+Die Provisioning-Profile holt oder erneuert `apple/scripts/asc-profiles.mjs`. Am Mac geht stattdessen `apple/scripts/testflight.sh`.
+
+## App Review: Feld „Notes“ (Englisch)
+
+Antwort auf Guideline 2.1 „Information Needed – New App Submission“ (31.10.2026). Apple will sechs Angaben hier **und** die Bildschirmaufnahme. Höchstens 4000 Zeichen; der Text ersetzt den alten Inhalt des Feldes.
+
+```text
+UwUPulse shows the user's live heart rate on their own computer. No login, no account, no purchases, no server.
+
+1. SCREEN RECORDING
+Attached under App Review Information. Recorded on a physical iPhone with the latest iOS and a paired Apple Watch. It starts with launching the app and shows the permission prompts, a live session on the Apple Watch, pairing with the desktop app by QR code, and the heart rate arriving on the computer.
+
+2. PURPOSE AND AUDIENCE
+For live streamers who want to show their heart rate in their stream, and for people who want to see or record it on their computer while gaming or training at home. Similar tools send heart rate through a cloud service and need an account; UwUPulse sends it directly to the user's own computer inside the local network.
+
+3. HOW TO SET UP AND TEST
+No credentials or sample files are needed.
+You need an Apple Watch (watchOS 11 or later) paired with the iPhone, or a Bluetooth chest strap with the standard heart rate profile.
+
+Without a computer:
+a) Open UwUPulse on the iPhone and on the Apple Watch.
+b) On the iPhone, tap Home > Start on Apple Watch and allow Health access. Starting on the watch itself works too.
+c) Wear the watch. After a few seconds the live heart rate appears on the watch and on the Home tab.
+d) Tap Stop workout.
+With a chest strap: open the Chest straps tab, allow Bluetooth, wear the strap and tap its name.
+
+With a computer (Windows, macOS or Linux) in the same Wi-Fi:
+a) Install the free desktop app: https://github.com/MinifyX/UwUPulse/releases/latest
+b) Desktop app: Devices > Pair iPhone shows a QR code.
+c) iPhone: Desktops > Scan QR code, and allow the camera and local network. Or tap the computer under Nearby and compare a 6-digit code.
+d) Start a session as above. The heart rate appears in the desktop app under Live.
+
+4. EXTERNAL SERVICES
+None. No backend, analytics, advertising, AI, payment or login service and no third-party SDK. The Watch sends the heart rate to the iPhone with HealthKit workout mirroring and WatchConnectivity. The iPhone sends it to the paired computer over an end-to-end encrypted local connection (found with Bonjour). The About tab has links to our website and to GitHub, which open in the browser.
+
+HealthKit: the Watch runs a workout session to measure live heart rate. The workout is discarded at the end; nothing is saved to Health, and no other health data is read.
+Background Bluetooth keeps a connected chest strap delivering values while the iPhone is locked.
+
+5. REGIONAL DIFFERENCES
+None. The app works the same in every region. Languages: English and German.
+
+6. REGULATED INDUSTRY / PROTECTED MATERIAL
+Not applicable. UwUPulse is not a medical device, gives no diagnosis or health advice, and contains no third-party protected material. The name, icon and artwork are our own.
+```
+
+## Bildschirmaufnahme
+
+Muss von einem **echten iPhone** mit aktuellem iOS stammen (kein Simulator, kein `-demo`) und mit dem Start der App beginnen. Am besten 1 bis 2 Minuten, ohne Schnitt.
+
+Vorher:
+
+1. TestFlight-Build der einzureichenden Version auf iPhone und Watch installieren. Eine ältere Installation vorher löschen, damit die Berechtigungsfragen im Video vorkommen.
+2. Desktop-App 1.2.0 auf dem Computer öffnen, gleiches WLAN. Alte Kopplung auf dem Computer entfernen.
+3. Am iPhone „Nicht stören“ einschalten, Bildschirmaufnahme ins Kontrollzentrum legen. Sprache Englisch hilft dem Prüfer, ist aber nicht Pflicht.
+
+Ablauf:
+
+1. Aufnahme starten, auf dem Homescreen kurz warten, **UwUPulse antippen**.
+2. Startseite mit „Getting started“ zeigen, dann **Start on Apple Watch**, Health-Zugriff erlauben.
+3. Warten, bis der Puls läuft (5 bis 10 Sekunden zeigen).
+4. **Desktops → Scan QR code**, Kamera und lokales Netzwerk erlauben, QR-Code vom Computer scannen, „Paired“ zeigen.
+5. Zurück zu **Home**: Puls und verbundener Computer. Danach, wenn möglich, den Computerbildschirm mit demselben Puls (Handyfoto oder zweites Video reicht).
+6. Tab **Chest straps** kurz öffnen, Bluetooth erlauben (mit Gurt: verbinden).
+7. Tab **About** zeigen (Datenschutz), zurück zu Home, **Stop workout**, Aufnahme beenden.
 
 ## Screenshots
 
-Pflichtgrößen: iPhone 6,9" (1320×2868 oder 1290×2796), Apple Watch (z. B. Ultra 3: 422×514). Aufnahme im Simulator mit Startargument `-demo` (nur DEBUG), Ablage `apple/build/screens/` (nicht im Repo).
+Pflichtgrößen: iPhone 6,9" (1320×2868 oder 1290×2796), Apple Watch (z. B. Ultra 3: 422×514). Aufnahme im Simulator mit Startargument `-demo` (nur DEBUG), Ablage `apple/build/screens/` (nicht im Repo). Sie müssen die App in Benutzung zeigen (Guideline 2.3.3), nicht nur Titel oder leere Listen.
 
-## Antwort auf Guideline 2.1 (Information Needed, 2026-10-30)
+## Vor dem erneuten Einreichen
 
-Ins Feld „Notes“ der App-Review-Informationen (Englisch), zusammen mit der Bildschirmaufnahme von einem echten iPhone (iOS-Release-Version, mit gekoppelter Apple Watch):
-
-> **Screen recording (physical iPhone, latest iOS, paired Apple Watch):** <Link/Anhang>. It starts with launching the app and shows: Health permission, starting a live session from the Watch, live BPM on the iPhone, connecting a Bluetooth chest strap, camera permission and scanning the pairing QR code from the desktop app, and the BPM arriving in the desktop overlay.
->
-> **1. Purpose and audience.** UwUPulse shows your live heart rate where you need it: streamers get a heart rate overlay in OBS, athletes and gamers can record sessions and read the value over a local API. The iPhone/Watch app measures; the free desktop app (github.com/MinifyX/UwUPulse/releases, MIT) displays and stores it. It is a local alternative to cloud services.
->
-> **2. Setup.** No login, no account, no in-app purchases. Without a computer: open the app, allow Health access, start a session on the Apple Watch (or connect any Bluetooth LE heart rate strap); live BPM appears on the home screen. With a computer: install the desktop app, open Devices → Pair phone to show a QR code, scan it in the iPhone app (or pair by comparing a 6-digit code), then the BPM shows up in the desktop app and the OBS overlay.
->
-> **3. External services.** None. No server, no cloud, no analytics, no third-party SDKs. Data goes only from the Watch to the iPhone (WatchConnectivity) and from the iPhone to the user's own computer over the local network (encrypted WebSocket, Bonjour discovery). Apple frameworks: HealthKit (workout session on the Watch for live heart rate; nothing is written to Health), CoreBluetooth, AVFoundation (QR scan), Network.
->
-> **4. Regional differences.** None; the app works the same in all regions. Localized in English and German.
->
-> **5. Regulated industry / third-party material.** Not applicable. UwUPulse is not a medical device and makes no medical claims.
+- [ ] Version in App Store Connect auf die des neuen Builds setzen (dort steht noch 1.0.0) und den Build auswählen
+- [ ] „Notes“ durch den Text oben ersetzen, Bildschirmaufnahme als Anhang hochladen
+- [ ] „Anmeldung erforderlich“ ist aus, Kontaktdaten stimmen
+- [ ] Neue Fragen zur Altersfreigabe beantworten
+- [ ] China: Angaben machen oder das Land abwählen
+- [ ] Screenshots zeigen die aktuelle Oberfläche
+- [ ] In der Nachricht von Apple kurz antworten, dass alle sechs Angaben in den Notes stehen, dann erneut einreichen

@@ -31,6 +31,7 @@ export function ConfirmDialog({
   };
   return (
     <Dialog
+      padded
       open={open}
       onClose={onClose}
       title={title}

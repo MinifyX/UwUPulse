@@ -285,6 +285,22 @@ async fn feed(inner: Arc<Inner>, mut socket: WebSocket) {
             return;
         }
     }
+    // A phone may be waiting for an answer since before this page opened.
+    let asked = inner
+        .pairing
+        .lock()
+        .sas
+        .as_ref()
+        .filter(|s| s.answer.is_some())
+        .and_then(|s| s.request.clone());
+    if let Some(Ok(request)) = asked.map(serde_json::to_value) {
+        if send(&mut socket, ("pulse://pair-request", request))
+            .await
+            .is_err()
+        {
+            return;
+        }
+    }
     loop {
         tokio::select! {
             ev = events.next() => {

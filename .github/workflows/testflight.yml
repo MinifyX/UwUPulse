@@ -1,0 +1,52 @@
+name: TestFlight
+
+# Builds the iPhone app with its Watch app, signs it for the App Store and
+# uploads it to TestFlight; never submits anything for review. By hand only, and
+# only from main (Actions → TestFlight → Run workflow). What it needs in the
+# repository's secrets: docs/app-store.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    name: Build and upload
+    # A branch's code must never see the certificate.
+    if: github.ref == 'refs/heads/main'
+    # GitHub's Xcode 27 image; macos-latest still has Xcode 26.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - run: bash apple/scripts/ci-signing.sh xcode
+      - name: Certificate, key and profiles
+        env:
+          APPLE_DISTRIBUTION_P12: ${{ secrets.APPLE_DISTRIBUTION_P12 }}
+          APPLE_P12_PASSWORD: ${{ secrets.APPLE_P12_PASSWORD }}
+          APPLE_ASC_KEY_P8: ${{ secrets.APPLE_ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+        run: bash apple/scripts/ci-signing.sh install
+      - name: Archive and upload
+        env:
+          SIGNING: manual
+          ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+          ASC_APP_ID: '6828874328'
+        run: bash apple/scripts/testflight.sh
+      - name: Logs
+        if: failure()
+        run: tail -n 60 apple/build/*.log || true
+      - name: Remove the keychain and the key
+        if: always()
+        run: bash apple/scripts/ci-signing.sh cleanup

@@ -14,7 +14,7 @@ struct AboutView: View {
         List {
             Section {
                 VStack(spacing: 6) {
-                    Image("Nyu-happy")
+                    Image("AppSymbol")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 128, height: 128)
@@ -27,7 +27,7 @@ struct AboutView: View {
                         .foregroundStyle(Palette.muted)
                     Text("Version \(version)")
                         .font(UwUFont.style(.footnote))
-                        .foregroundStyle(Palette.faint)
+                        .foregroundStyle(Palette.muted)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
@@ -54,8 +54,17 @@ struct AboutView: View {
             }
 
             Section {
+                Link("Get the desktop app", destination: ProjectLink.download)
+                Link("Privacy policy", destination: ProjectLink.privacy)
+                Link("Help and feedback", destination: ProjectLink.support)
+                Link("Source code", destination: ProjectLink.source)
                 LabeledContent("License", value: "MIT")
+            } header: {
+                SectionHeader("UwUPulse")
+            } footer: {
+                Text("UwUPulse is not a medical device.")
             }
+            .foregroundStyle(Palette.pinkInk)
         }
         .suiteList()
         .navigationTitle("About")

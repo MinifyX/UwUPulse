@@ -78,7 +78,7 @@ Desktop → iPhone:
 - `{"t":"pong"}`
 - `{"t":"cmd","action":"start"|"stop"}` (Workout auf der Watch starten/stoppen)
 
-Grenzen: `bpm` 20–250 (sonst verwerfen), höchstens 20 Nachrichten/s pro Verbindung, `dev`/`name` ≤ 64 Zeichen, Desktop schließt nach 30 s ohne Nachricht. Höchstens 8 gleichzeitige Link-Verbindungen, davon höchstens 4 vor `ready` und höchstens 2 vor `ready` pro IP. Upgrades mit `Origin`-Header werden abgelehnt (`403`), damit Webseiten im Browser `/link` nicht erreichen; die iPhone-App sendet keinen.
+Grenzen: `bpm` 20–250 (sonst verwerfen), im Schnitt höchstens 20 Nachrichten/s pro Verbindung (nach einem Stau bis zu 80 auf einmal), `dev`/`name` ≤ 64 Zeichen, Desktop schließt nach 30 s ohne Nachricht. Höchstens 8 gleichzeitige Link-Verbindungen, davon höchstens 4 vor `ready` und höchstens 2 vor `ready` pro IP. Upgrades mit `Origin`-Header werden abgelehnt (`403`), damit Webseiten im Browser `/link` nicht erreichen; die iPhone-App sendet keinen.
 
 ### Regeln für das iPhone
 - Deep Link `uwupulse://pair?…` füllt nur vor: Die App zeigt Desktop-Name und Host und verbindet erst nach Bestätigung. `h=` darf nur private (RFC 1918), Link-Local-, ULA- (`fc00::/7`), Loopback-Adressen oder `*.local` enthalten; sonst wird der Code abgewiesen.

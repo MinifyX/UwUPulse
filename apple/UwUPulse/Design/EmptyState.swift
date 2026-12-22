@@ -1,20 +1,19 @@
 import SwiftUI
 
-/// Nyu with a line that says what to do, for empty lists and failures.
+/// A symbol with a line that says what to do, for empty lists.
 struct EmptyState: View {
-    enum Mood: String { case happy, sleepy, sad }
-
     let title: LocalizedStringKey
     let message: LocalizedStringKey
-    var mood: Mood = .happy
+    let symbol: String
     var action: (LocalizedStringKey, String, () -> Void)?
 
     var body: some View {
         VStack(spacing: 12) {
-            Image("Nyu-\(mood.rawValue)")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 112, height: 112)
+            Image(systemName: symbol)
+                .font(.system(size: 34, weight: .semibold))
+                .foregroundStyle(Palette.pinkInk)
+                .frame(width: 76, height: 76)
+                .background(Palette.pinkTint, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .accessibilityHidden(true)
             Text(title)
                 .font(UwUFont.style(.title3, weight: .bold))
@@ -25,12 +24,15 @@ struct EmptyState: View {
                 .foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.center)
             if let action {
-                Button(action.0, systemImage: action.1, action: action.2)
-                    .font(UwUFont.style(.body, weight: .semibold))
-                    .primaryButton()
-                    .tint(Palette.pinkSolid)
-                    .controlSize(.large)
-                    .padding(.top, 4)
+                Button(action: action.2) {
+                    Label(action.0, systemImage: action.1)
+                        .foregroundStyle(Palette.onAccent)
+                }
+                .font(UwUFont.style(.body, weight: .semibold))
+                .primaryButton()
+                .tint(Palette.pinkSolid)
+                .controlSize(.large)
+                .padding(.top, 4)
             }
         }
         .padding(.horizontal, 24)

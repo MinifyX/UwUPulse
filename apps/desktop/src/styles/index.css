@@ -11,3 +11,4 @@
 
 @import './app.css' layer(components);
 @import './settings.css' layer(components);
+@import './content.css' layer(components);

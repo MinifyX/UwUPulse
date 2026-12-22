@@ -52,7 +52,7 @@ final class LinkManager {
         message.dev = hr.dev.limited()
         for connection in connections.values {
             // After a background wake the socket may be gone: skip the backoff delay.
-            if !connection.isReady { connection.reconnectNow() }
+            if !connection.isReady { connection.nudge() }
             connection.send(.hr(message))
         }
     }
@@ -199,7 +199,7 @@ final class LinkManager {
     private func bonjourChanged() {
         let visible = Set(browser.desktops.map(\.id))
         for (id, connection) in connections where visible.contains(id) {
-            connection.reconnectNow()
+            connection.reconnectNow(revive: false)
         }
     }
 }

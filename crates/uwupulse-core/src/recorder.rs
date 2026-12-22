@@ -43,6 +43,9 @@ struct Active {
     started_at: i64,
     last_ts: i64,
     last_at: Instant,
+    /// The same by the clock: on macOS and Linux an `Instant` stands still
+    /// while the computer sleeps.
+    last_wall: i64,
     buffer: Vec<(i64, u16, &'static str)>,
     buffered_since: Option<Instant>,
     min: u16,
@@ -92,6 +95,31 @@ pub(crate) struct Pushed {
 }
 
 impl Recorder {
+    /// [`Recorder::open`], but a damaged database is moved aside as
+    /// `<name>.broken` and a new one started, so the app still comes up.
+    pub fn open_or_replace(path: &Path) -> Result<Self, Error> {
+        match Self::open(path) {
+            Err(Error::Db(rusqlite::Error::SqliteFailure(e, _)))
+                if matches!(
+                    e.code,
+                    rusqlite::ErrorCode::NotADatabase | rusqlite::ErrorCode::DatabaseCorrupt
+                ) =>
+            {
+                log::warn!("the session database is damaged ({e}); keeping it as .broken");
+                for suffix in ["", "-wal", "-shm"] {
+                    let mut from = path.as_os_str().to_owned();
+                    from.push(suffix);
+                    let mut to = path.as_os_str().to_owned();
+                    to.push(".broken");
+                    to.push(suffix);
+                    let _ = std::fs::rename(from, to);
+                }
+                Self::open(path)
+            }
+            other => other,
+        }
+    }
+
     pub fn open(path: &Path) -> Result<Self, Error> {
         let db = Connection::open(path)?;
         db.execute_batch(
@@ -126,6 +154,7 @@ impl Recorder {
                 started_at: s.ts,
                 last_ts: s.ts,
                 last_at: Instant::now(),
+                last_wall: crate::net::now_ms(),
                 buffer: Vec::new(),
                 buffered_since: None,
                 min: s.bpm,
@@ -139,6 +168,7 @@ impl Recorder {
         let a = g.active.as_mut().expect("set above");
         a.last_ts = a.last_ts.max(s.ts);
         a.last_at = Instant::now();
+        a.last_wall = crate::net::now_ms();
         a.buffer.push((s.ts, s.bpm, src));
         a.buffered_since.get_or_insert_with(Instant::now);
         a.min = a.min.min(s.bpm);
@@ -157,10 +187,10 @@ impl Recorder {
     pub fn tick(&self, idle: Duration) -> Result<bool, Error> {
         let mut g = self.inner.lock();
         flush(&mut g)?;
-        if g.active
-            .as_ref()
-            .is_some_and(|a| a.last_at.elapsed() >= idle)
-        {
+        if g.active.as_ref().is_some_and(|a| {
+            let slept = crate::net::now_ms().saturating_sub(a.last_wall);
+            a.last_at.elapsed() >= idle || slept >= idle.as_millis() as i64
+        }) {
             end(&mut g)?;
             return Ok(true);
         }
@@ -389,5 +419,17 @@ mod tests {
         r.delete(&list[0].id).unwrap();
         assert!(matches!(r.delete(&list[0].id), Err(Error::NotFound)));
         assert!(r.list().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_damaged_database_is_moved_aside() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("pulse.db");
+        std::fs::write(&path, vec![7u8; 8192]).unwrap();
+        assert!(Recorder::open(&path).is_err());
+        let r = Recorder::open_or_replace(&path).unwrap();
+        assert!(r.list().unwrap().is_empty());
+        let kept = std::fs::read(dir.path().join("pulse.db.broken")).unwrap();
+        assert_eq!(kept, vec![7u8; 8192]);
     }
 }

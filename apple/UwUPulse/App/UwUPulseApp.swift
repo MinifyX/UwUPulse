@@ -165,6 +165,9 @@ final class AppModel {
 
     private func receive(bpm: Int, ts: Int64, src: HeartRateSource, dev: String, rr: [Int]?) {
         guard LinkLimits.isValidBPM(bpm) else { return }
+        // Watch and strap at once: stay with the one in use until it goes quiet, instead of jumping
+        // between two values.
+        if let source, source != src, let lastSampleAt, Date.now.timeIntervalSince(lastSampleAt) < 8 { return }
         self.bpm = bpm
         source = src
         lastSampleAt = .now

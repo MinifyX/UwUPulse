@@ -5,7 +5,7 @@ import {
   Hint,
   Icon,
   ICONS,
-  Nyu,
+  NyuScene,
   Segmented,
   StatusDot,
   StatusLine,
@@ -64,9 +64,7 @@ export function LivePage({ go }: { go: (page: PageId) => void }) {
       <section className="live-hero" data-live={live}>
         <BeatHeart bpm={current?.bpm ?? null} live={live} size={84} />
         <div className="live-value">
-          <span className="live-bpm" aria-live="polite">
-            {live || current ? formatBpm(current?.bpm) : '--'}
-          </span>
+          <span className="live-bpm">{live || current ? formatBpm(current?.bpm) : '--'}</span>
           <span className="live-unit">BPM</span>
         </div>
         <div className="live-meta">
@@ -121,7 +119,7 @@ export function LivePage({ go }: { go: (page: PageId) => void }) {
         {state && state.sources.length === 0 ? (
           <EmptyState
             compact
-            art={<Nyu shell="box" mood="sleepy" size={96} />}
+            art={<NyuScene name="empty" />}
             title={t('Noch keine Quelle')}
             body={t('Kopple dein iPhone mit der Watch oder verbinde einen Brustgurt.')}
             action={
@@ -144,7 +142,7 @@ export function LivePage({ go }: { go: (page: PageId) => void }) {
 
 function SourceRow({ source, now }: { source: Source; now: number }) {
   const [busy, setBusy] = useState<WatchAction | null>(null);
-  const running = /running|läuft/i.test(source.detail ?? '');
+  const running = /^Watch: running\b/.test(source.detail ?? '');
   const send = async (action: WatchAction) => {
     setBusy(action);
     try {

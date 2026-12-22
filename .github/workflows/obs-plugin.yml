@@ -3,13 +3,17 @@ name: OBS plugin
 # The UwUPulse OBS plugin (plugins/obs) for every platform OBS runs it on:
 # Windows x64 and ARM64, macOS universal, Linux x64. Each job leaves the
 # plugin folder as OBS loads it, packed as uwupulse-obs-<platform>.tar.gz, in
-# the artifact uwupulse-obs-<platform>. Unsigned, no secrets.
+# the artifact uwupulse-obs-<platform>. Unsigned; the one secret is NYU_TOKEN,
+# read-only for Nyu's pictures and optional (installers.yml).
 #
 # On main (and ci/**) installers.yml calls it: the setups carry the plugin,
 # and the plugin is built once for both. Pull requests run it on its own.
 
 on:
   workflow_call:
+    secrets:
+      NYU_TOKEN:
+        required: false
   pull_request:
     paths-ignore:
       - 'docs/**'
@@ -51,6 +55,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter @uwupulse/desktop...
+      - name: Nyu's pictures
+        uses: MinifyX/UwUSuite-Design/.github/actions/nyu-assets@0de20ae7e323ddb30dee1b5a9569392165aba0af # v2.7.0
+        with:
+          token: ${{ secrets.NYU_TOKEN }}
+          path: apps/desktop/public/nyu
       - run: pnpm --filter @uwupulse/desktop build
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

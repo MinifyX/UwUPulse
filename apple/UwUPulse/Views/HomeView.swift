@@ -36,12 +36,31 @@ struct HomeView: View {
             }
             .listRowBackground(Color.clear)
 
+            if model.links.desktops.isEmpty {
+                Section {
+                    Text("Wear your Apple Watch or a Bluetooth chest strap to measure. To see your heart rate on your computer, install the free desktop app and pair it.")
+                        .font(UwUFont.style(.subheadline))
+                        .foregroundStyle(Palette.ink)
+                    Link(destination: ProjectLink.download) {
+                        Label("Get the free desktop app", systemImage: "arrow.down.circle")
+                    }
+                    .foregroundStyle(Palette.pinkInk)
+                } header: {
+                    SectionHeader("Getting started")
+                }
+            }
+
             Section {
                 watchRow
+                if model.workout.healthDenied {
+                    Text("UwUPulse may not start workouts. Allow it in the Health app: your picture, then Apps, then UwUPulse.")
+                        .font(UwUFont.style(.footnote))
+                        .foregroundStyle(Palette.muted)
+                }
                 if let error = model.workout.lastError {
                     Text(error)
                         .font(UwUFont.style(.footnote))
-                        .foregroundStyle(Palette.danger)
+                        .foregroundStyle(Palette.dangerInk)
                 }
             } header: {
                 SectionHeader("Apple Watch")
@@ -50,6 +69,7 @@ struct HomeView: View {
                     Button(action: model.toggleWorkout) {
                         Label(workoutButtonTitle, systemImage: isWorkoutActive ? "stop.fill" : "play.fill")
                             .font(UwUFont.style(.body, weight: .semibold))
+                            .foregroundStyle(canToggleWorkout ? Palette.onAccent : Palette.muted)
                             .frame(maxWidth: .infinity)
                     }
                     .primaryButton()
@@ -59,14 +79,14 @@ struct HomeView: View {
                     .padding(.top, 12)
                     Text("Runs as a workout on your watch, so it can count toward your Exercise ring. A chest strap does not.")
                         .font(UwUFont.style(.footnote))
-                        .foregroundStyle(Palette.faint)
+                        .foregroundStyle(Palette.muted)
                 }
             }
 
             Section {
                 if model.links.desktops.isEmpty {
                     Button("Pair a desktop", systemImage: "plus.circle.fill") { model.selectedTab = .desktops }
-                        .foregroundStyle(Palette.pinkSolid)
+                        .foregroundStyle(Palette.pinkInk)
                 } else {
                     ForEach(model.links.desktops) { desktop in
                         DesktopStatusRow(name: desktop.name, connection: model.links.connections[desktop.id])
@@ -93,7 +113,9 @@ struct HomeView: View {
     }
 
     private var canToggleWorkout: Bool {
-        model.workout.healthAvailable && model.workout.watchPaired && model.workout.phase != .stopping
+        let workout = model.workout
+        guard workout.healthAvailable, workout.watchPaired, workout.phase != .stopping else { return false }
+        return workout.watchAppInstalled || workout.phase != .idle
     }
 
     private var workoutButtonTitle: LocalizedStringKey {
@@ -110,7 +132,7 @@ struct HomeView: View {
         if !workout.healthAvailable {
             StatusRow("Health data is not available on this device.", symbol: "exclamationmark.triangle.fill", color: Palette.warning)
         } else if !workout.watchPaired {
-            StatusRow("No Apple Watch paired", symbol: "applewatch.slash", color: Palette.faint)
+            StatusRow("No Apple Watch paired", symbol: "applewatch.slash", color: Palette.muted)
         } else if !workout.watchAppInstalled {
             StatusRow("Install UwUPulse on your Apple Watch.", symbol: "applewatch", color: Palette.warning)
         } else {
@@ -118,7 +140,7 @@ struct HomeView: View {
             case .running: StatusRow("Workout running", symbol: "applewatch.radiowaves.left.and.right", color: Palette.success)
             case .starting: StatusRow("Starting on the watch…", symbol: "applewatch", color: Palette.warning)
             case .stopping: StatusRow("Stopping…", symbol: "applewatch", color: Palette.warning)
-            case .idle: StatusRow("Ready", symbol: "applewatch", color: Palette.faint)
+            case .idle: StatusRow("Ready", symbol: "applewatch", color: Palette.muted)
             }
         }
     }

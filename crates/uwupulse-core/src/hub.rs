@@ -11,18 +11,21 @@ use parking_lot::Mutex;
 use serde_json::Value;
 use tokio::runtime::Handle;
 use tokio::sync::{broadcast, mpsc, oneshot, watch, Semaphore};
-use uwupulse_proto::{limits, DeskMsg, StaticKeypair};
+use uwupulse_proto::{limits, DeskMsg, Src, StaticKeypair};
 
 use crate::config::{PairedRecord, Store};
 use crate::net::{lan_ips, now_ms};
 use crate::recorder::Recorder;
 use crate::server::Running;
 use crate::types::{
-    AppState, Event, HrSample, PairedDevice, ServerInfo, Settings, Source, SourceKind,
+    AppState, Event, HrSample, PairRequest, PairedDevice, ServerInfo, Settings, Source, SourceKind,
 };
 
 /// A value newer than this is "live".
 pub const LIVE_WINDOW: Duration = Duration::from_secs(10);
+/// With several sources, the one in use stays until it was silent this long;
+/// otherwise the value would jump back and forth between watch and strap.
+const SOURCE_HOLD: Duration = Duration::from_secs(8);
 /// Phone timestamps further off than this from the desktop's clock are
 /// replaced by the desktop's.
 const MAX_CLOCK_SKEW_MS: u64 = 5 * 60 * 1000;
@@ -33,6 +36,8 @@ const LINK_ATTEMPTS_PER_MINUTE: u32 = 30;
 
 pub(crate) struct LiveState {
     pub current: Option<HrSample>,
+    /// Where `current` comes from: the source's ID and kind of sensor.
+    pub from: Option<(String, Src)>,
     pub last_at: Option<Instant>,
     pub live: bool,
     pub sources: BTreeMap<String, Source>,
@@ -63,6 +68,8 @@ pub(crate) struct Offer {
 
 pub(crate) struct SasSlot {
     pub request_id: String,
+    /// What the user is being asked, for a page that opens meanwhile.
+    pub request: Option<PairRequest>,
     pub answer: Option<oneshot::Sender<bool>>,
 }
 
@@ -217,8 +224,11 @@ impl Inner {
     }
 
     pub fn save_paired(&self) {
-        let list = self.paired.lock().clone();
-        if let Err(e) = self.store.write("paired.json", &list, true) {
+        let saved = self.store.exclusive(|store| {
+            let list = self.paired.lock().clone();
+            store.write("paired.json", &list, true)
+        });
+        if let Err(e) = saved {
             log::error!("saving paired devices failed: {e}");
         }
     }
@@ -297,13 +307,21 @@ impl Inner {
         }
         let became_live = {
             let mut l = self.live.lock();
-            l.current = Some(sample.clone());
-            l.last_at = Some(Instant::now());
             l.dirty = true;
             if let Some(s) = l.sources.get_mut(source_id) {
                 s.last_bpm = Some(sample.bpm);
                 s.last_ts = Some(sample.ts);
             }
+            let same = l
+                .from
+                .as_ref()
+                .is_some_and(|(id, src)| id == source_id && *src == sample.src);
+            if !same && l.last_at.is_some_and(|t| t.elapsed() < SOURCE_HOLD) {
+                return;
+            }
+            l.from = Some((source_id.to_owned(), sample.src));
+            l.current = Some(sample.clone());
+            l.last_at = Some(Instant::now());
             !std::mem::replace(&mut l.live, true)
         };
         let record = self.settings.lock().record_sessions;

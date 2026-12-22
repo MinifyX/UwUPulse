@@ -45,7 +45,7 @@ struct WatchContentView: View {
         Group {
             switch manager.phase {
             case .idle:
-                if let error = manager.errorMessage { Text(error).lineLimit(2) } else { Text("Not running") }
+                if let error = manager.errorMessage { Text(error).lineLimit(3) } else { Text("Not running") }
             case .starting: Text("Starting…")
             case .ending: Text("Ending…")
             case .running:
@@ -68,6 +68,7 @@ struct WatchContentView: View {
 struct WatchHeart: View {
     let bpm: Int?
     let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let period = 60.0 / Double(max(40, min(bpm ?? 60, 220)))
@@ -75,7 +76,7 @@ struct WatchHeart: View {
             .resizable()
             .scaledToFit()
             .foregroundStyle(WatchPalette.pink.gradient)
-            .phaseAnimator(active && bpm != nil ? [1.0, 1.18, 1.0] : [1.0]) { view, scale in
+            .phaseAnimator(active && bpm != nil && !reduceMotion ? [1.0, 1.18, 1.0] : [1.0]) { view, scale in
                 view.scaleEffect(scale)
             } animation: { _ in
                 .easeInOut(duration: period / 3)

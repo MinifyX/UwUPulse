@@ -13,6 +13,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+use parking_lot::Mutex;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use uwupulse_proto::StaticKeypair;
@@ -40,6 +41,8 @@ pub(crate) struct PairedRecord {
 
 pub(crate) struct Store {
     dir: PathBuf,
+    /// One change at a time, see [`Store::exclusive`].
+    writing: Mutex<()>,
 }
 
 impl Store {
@@ -47,6 +50,7 @@ impl Store {
         fs::create_dir_all(dir)?;
         Ok(Self {
             dir: dir.to_owned(),
+            writing: Mutex::new(()),
         })
     }
 
@@ -63,6 +67,13 @@ impl Store {
                 None
             }
         }
+    }
+
+    /// Runs a change and its write as one step: whoever takes the snapshot last
+    /// also writes last, so an older list never lands on top of a newer one.
+    pub fn exclusive<T>(&self, change: impl FnOnce(&Self) -> T) -> T {
+        let _writing = self.writing.lock();
+        change(self)
     }
 
     pub fn write<T: Serialize>(&self, name: &str, value: &T, private: bool) -> io::Result<()> {

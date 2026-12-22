@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The UwUSuite tokens (UwUSuite-Design 1.8.1 `tokens.css`) as dynamic colours.
+/// The UwUSuite tokens (UwUSuite-Design 2.7.0 `tokens.css`) as dynamic colours.
 /// Pink marks selection, focus and the main action, never "ok".
 enum Palette {
     static let canvas = dynamic(0xF8F4F6, 0x141016)
@@ -20,6 +20,9 @@ enum Palette {
     static let warning = dynamic(0xB86E00, 0xF5B94A)
     static let danger = dynamic(0xD92D44, 0xFF6B7E)
     static let dangerInk = dynamic(0xB4233A, 0xFF8A99)
+
+    /// Text and symbols on a filled accent or status colour: those are bright in dark mode.
+    static let onAccent = dynamic(0xFFFFFF, 0x1C1420)
 
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -166,11 +169,31 @@ struct SymbolBadge: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: size * 0.48, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.onAccent)
             .frame(width: size, height: size)
-            .background(color.gradient, in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .background(color, in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
             .accessibilityHidden(true)
     }
+}
+
+/// Jumps to this app's page in Settings, next to a hint about a missing permission.
+struct OpenSettingsButton: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Button("Open Settings", systemImage: "gear") {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        }
+        .foregroundStyle(Palette.pinkInk)
+    }
+}
+
+/// The project's pages the app links to.
+enum ProjectLink {
+    static let download = URL(string: "https://github.com/MinifyX/UwUPulse/releases/latest")!
+    static let source = URL(string: "https://github.com/MinifyX/UwUPulse")!
+    static let support = URL(string: "https://github.com/MinifyX/UwUPulse/issues")!
+    static let privacy = URL(string: "https://uwu.minifyx.de/uwupulse/privacy/")!
 }
 
 /// The small status dot at the end of a row.
