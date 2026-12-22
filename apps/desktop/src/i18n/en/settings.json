@@ -69,5 +69,7 @@
   "Zusätzlich zur Textgröße des Systems.": "On top of the system's text size.",
   "{version} installieren": "Install {version}",
   "Über UwUPulse": "About UwUPulse",
-  "„System“ folgt dem Betriebssystem.": "“System” follows the operating system."
+  "„System“ folgt dem Betriebssystem.": "“System” follows the operating system.",
+  "Akzentfarbe": "Accent colour",
+  "Für Knöpfe und Auswahl. Overlays behalten ihre eigenen Farben.": "For buttons and selections. Overlays keep their own colours."
 }

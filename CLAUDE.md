@@ -1,6 +1,6 @@
 # UwUPulse
 
-Herzfrequenz von Apple Watch / BLE-Gurten komplett lokal an den Desktop (OBS-Overlay, Aufzeichnung, lokale API). Tauri 2 + React/TS, Rust-Core, iOS/watchOS in Swift. MIT. Version `1.0.0`.
+Herzfrequenz von Apple Watch / BLE-Gurten komplett lokal an den Desktop (OBS-Overlay, Aufzeichnung, lokale API). Tauri 2 + React/TS, Rust-Core, iOS/watchOS in Swift. MIT. Version `1.2.0`.
 
 ## Layout
 - `crates/uwupulse-proto`: Link-Protokoll (Handshake, Krypto, Frames), BLE-HR-Parser, keine I/O
@@ -27,7 +27,7 @@ Herzfrequenz von Apple Watch / BLE-Gurten komplett lokal an den Desktop (OBS-Ove
 - `installers.yml` baut bei jedem Push auf main unsigniert (Setup `apps/setup` mit eingepackter App): Windows x64/ARM64 `UwUPulse-windows-<arch>-setup.exe`, macOS `UwUPulse-macos-universal.dmg` (+ `UwUPulse-update-macos-universal`), Linux x64/arm64 `.deb`/`.rpm`/`-portable.tar.gz` (+ `UwUPulse-update-linux-x64.AppImage`). Lokal: `pnpm build:setup` → `target/installers/`
 - Release-Commit taggen (`v<version>`), Tag pushen, Installers-Lauf grün abwarten, dann `pnpm release` (lädt die CI-Artefakte, signiert mit dem Update-Schlüssel aus `/Volumes/backups/DevKeys/UwUPulse-Update-Schluessel` bzw. `UWUPULSE_UPDATE_KEY_DIR`, legt das GitHub-Release an, aktualisiert `stable.json`/`beta.json` auf Branch `updates`, schreibt AUR `uwupulse-bin`; `aur.yml` pusht es, wenn `AUR_SSH_PRIVATE_KEY` gesetzt ist). `--dry-run` probt ohne Tag
 - Setup-Version muss gleich der App-Version sein (`apps/setup/src-tauri/tauri.conf.json`, `apps/setup/package.json`)
-- iOS/watchOS: `apple/scripts/testflight.sh` (TestFlight/App Store)
+- iOS/watchOS: Actions → TestFlight (`testflight.yml`, nur main, braucht die Secrets aus `docs/app-store.md`) oder am Mac `apple/scripts/testflight.sh`
 
 ## Security
 - Kritisch: `uwupulse-proto` (Handshake, Frames, BLE-Parser), `/link` und Token-Prüfung in `uwupulse-core`, Pairing in der iOS-App

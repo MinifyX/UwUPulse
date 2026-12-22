@@ -74,7 +74,20 @@ export function WidgetEditor({
               />
             )}
           </Field>
-          <div role="radiogroup" aria-label={t('Darstellung')} className="preset-grid">
+          <div
+            role="radiogroup"
+            aria-label={t('Darstellung')}
+            className="preset-grid"
+            onKeyDown={(e) => {
+              const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+              if (!step) return;
+              e.preventDefault();
+              const next =
+                (PRESETS.indexOf(widget.preset) + step + PRESETS.length) % PRESETS.length;
+              set('preset', PRESETS[next]!);
+              e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+            }}
+          >
             {PRESETS.map((preset) => {
               const info = PRESET_INFO[preset];
               const Glyph = info.icon;
@@ -84,6 +97,7 @@ export function WidgetEditor({
                   type="button"
                   role="radio"
                   aria-checked={widget.preset === preset}
+                  tabIndex={widget.preset === preset ? 0 : -1}
                   className="preset-tile"
                   onClick={() => set('preset', preset)}
                 >

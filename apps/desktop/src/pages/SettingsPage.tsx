@@ -1,4 +1,5 @@
 import {
+  AccentPicker,
   Button,
   Card,
   FONT_CHOICES,
@@ -7,7 +8,6 @@ import {
   Hint,
   IconButton,
   ICONS,
-  Nyu,
   Segmented,
   SettingRow,
   Switch,
@@ -23,6 +23,7 @@ import {
 } from '@uwusuite/design';
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { api, errorText, type HostInfo, type Settings, type UpdateInfo } from '../api';
+import { AppSymbol } from '../components/AppSymbol';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Page } from '../components/Page';
 import { copy } from '../lib/clipboard';
@@ -61,11 +62,12 @@ export function SettingsPage(props: UpdateProps) {
       .then(setHost)
       .catch(() => undefined);
   }, []);
+  const store = useSettings();
   const updates = !host || host.kind === 'desktop' || host.updater;
   return (
     <Page title={t('Einstellungen')}>
-      <ServerCard />
-      <RecordingCard />
+      <ServerCard {...store} />
+      <RecordingCard {...store} />
       <AppearanceCard />
       <ApiCard />
       {updates ? <UpdatesCard {...props} /> : <SetupUpdatesCard />}
@@ -74,8 +76,17 @@ export function SettingsPage(props: UpdateProps) {
   );
 }
 
-/** Loads the settings once; `save` writes a patch and keeps what the core returns. */
-function useSettings() {
+type SettingsStore = {
+  settings: Settings | null;
+  error: string | null;
+  save: (patch: Partial<Settings>) => Promise<boolean>;
+};
+
+/**
+ * One copy for every card on the page. `save` puts its patch on what the core
+ * has right now, so a change made elsewhere (an OBS dock, another card) stays.
+ */
+function useSettings(): SettingsStore {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -85,9 +96,8 @@ function useSettings() {
       .catch((e) => setError(errorText(e)));
   }, []);
   const save = async (patch: Partial<Settings>) => {
-    if (!settings) return false;
     try {
-      const next = await api.setSettings({ ...settings, ...patch });
+      const next = await api.setSettings({ ...(await api.getSettings()), ...patch });
       setSettings(next);
       return true;
     } catch (e) {
@@ -98,8 +108,7 @@ function useSettings() {
   return { settings, error, save };
 }
 
-function ServerCard() {
-  const { settings, error, save } = useSettings();
+function ServerCard({ settings, error, save }: SettingsStore) {
   const server = usePulse().state?.server ?? null;
   const [port, setPort] = useState('');
   const [showToken, setShowToken] = useState(false);
@@ -228,8 +237,7 @@ function ServerCard() {
   );
 }
 
-function RecordingCard() {
-  const { settings, save } = useSettings();
+function RecordingCard({ settings, save }: SettingsStore) {
   const [idle, setIdle] = useState('');
 
   useEffect(() => {
@@ -313,6 +321,16 @@ function AppearanceCard() {
             { value: 'light', label: t('Hell') },
             { value: 'dark', label: t('Dunkel') },
           ]}
+        />
+      </SettingRow>
+      <SettingRow
+        label={t('Akzentfarbe')}
+        description={t('Für Knöpfe und Auswahl. Overlays behalten ihre eigenen Farben.')}
+      >
+        <AccentPicker
+          label={t('Akzentfarbe')}
+          value={prefs.accent}
+          onChange={(accent) => setPrefs({ accent })}
         />
       </SettingRow>
       <SettingRow label={t('Kontrast')} description={t('„System“ folgt dem Betriebssystem.')}>
@@ -590,7 +608,7 @@ function AboutCard() {
   return (
     <Card title={t('Über UwUPulse')}>
       <div className="about">
-        <Nyu shell="box" size={88} mood="happy" title="Nyu" />
+        <AppSymbol size={88} />
         <Wordmark product="Pulse" className="mt-1.5 text-title" />
         <p className="about-version">{t('Version {version}', { version: APP_VERSION || '–' })}</p>
         <p className="about-text">

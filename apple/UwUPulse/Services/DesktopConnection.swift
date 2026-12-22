@@ -66,6 +66,7 @@ final class DesktopConnection: Identifiable {
     private var backoff = Backoff()
     private var wakeUp: CheckedContinuation<Void, Never>?
     private var sleepGeneration = 0
+    private var lastNudge = Date.distantPast
     private var unknownDeviceRounds = 0
     /// SAS: the user confirmed the code on this phone during the current attempt.
     private var sasConfirmed = false
@@ -111,8 +112,9 @@ final class DesktopConnection: Identifiable {
     }
 
     /// Skips the remaining backoff delay (e.g. desktop just appeared on Bonjour, app came to foreground).
-    func reconnectNow() {
-        if case .failed = phase, isPersistent {
+    /// `revive`: also try again after a final failure, e.g. because the user asked for it.
+    func reconnectNow(revive: Bool = true) {
+        if revive, case .failed = phase, isPersistent {
             backoff.reset()
             loop = nil
             start()
@@ -120,6 +122,15 @@ final class DesktopConnection: Identifiable {
         }
         guard case .waiting = phase else { return }
         backoff.reset()
+        wakeUp?.resume()
+        wakeUp = nil
+    }
+
+    /// Ends a running wait early, at most every 10 s and without starting the backoff over: called
+    /// for every sample, which would otherwise hammer a computer that is switched off.
+    func nudge() {
+        guard case .waiting = phase, Date.now.timeIntervalSince(lastNudge) > 10 else { return }
+        lastNudge = .now
         wakeUp?.resume()
         wakeUp = nil
     }

@@ -6,7 +6,7 @@ import {
   Hint,
   Icon,
   ICONS,
-  Nyu,
+  NyuScene,
   Spinner,
   StatusDot,
   Switch,
@@ -69,7 +69,7 @@ function PairedCard() {
       {devices && devices.length === 0 && (
         <EmptyState
           compact
-          art={<Nyu shell="box" mood="uwu" size={96} />}
+          art={<NyuScene name="pick" />}
           title={t('Noch kein iPhone gekoppelt')}
           body={t(
             'Öffne UwUPulse auf dem iPhone und scanne den QR-Code. Ohne Kamera geht es auch per Code-Vergleich.',
@@ -185,6 +185,7 @@ function PairingDialog({ open, onClose }: { open: boolean; onClose: () => void }
 
   return (
     <Dialog
+      padded
       open={open}
       onClose={onClose}
       title={t('iPhone koppeln')}
@@ -219,7 +220,7 @@ function PairingDialog({ open, onClose }: { open: boolean; onClose: () => void }
         <div className="pairing-steps">
           <ol>
             <li>{t('UwUPulse auf dem iPhone öffnen (gleiches WLAN).')}</li>
-            <li>{t('„Mit Computer koppeln“ wählen und den Code scannen.')}</li>
+            <li>{t('Unter „Computer“ auf „QR-Code scannen“ tippen und den Code scannen.')}</li>
             <li>{t('Fertig: Das iPhone erscheint in der Liste.')}</li>
           </ol>
           {offer && !expired && (

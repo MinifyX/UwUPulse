@@ -19,7 +19,7 @@ export function Page({
       <header className="page-head">
         <div className="min-w-0">
           <h1 className="page-title">{title}</h1>
-          {subtitle && <p className="page-subtitle">{subtitle}</p>}
+          {subtitle && <div className="page-subtitle">{subtitle}</div>}
         </div>
         {actions && <div className="page-actions">{actions}</div>}
       </header>

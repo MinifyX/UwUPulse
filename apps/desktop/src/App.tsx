@@ -2,7 +2,7 @@ import { Icon, ICONS, matchesAccelerator, Toaster, UwuLabels } from '@uwusuite/d
 import { hideWindowOnClose, onMacQuit } from '@uwusuite/design/tauri';
 import { Activity, Heart, MonitorPlay, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { api, events, inTauri, type UpdateInfo } from './api';
+import { api, errorText, events, inTauri, type UpdateInfo } from './api';
 import { PairRequestDialog } from './components/PairRequestDialog';
 import { platform, SETTINGS_SHORTCUT, TitleBar } from './components/TitleBar';
 import { UpdateHint } from './components/UpdateHint';
@@ -68,7 +68,9 @@ export function App() {
         if (found) setUpdate(found);
         else toasts.show(t('UwUPulse ist auf dem neuesten Stand. ✧'), { tone: 'success' });
       })
-      .catch(() => undefined);
+      .catch((e) =>
+        toasts.show(t('Suche fehlgeschlagen: {error}', { error: errorText(e) }), { tone: 'error' }),
+      );
   }, []);
 
   // ── Keyboard: ⌘, / Ctrl+, and ⌘1 … ⌘5 (the menu bar has them on a Mac) ──

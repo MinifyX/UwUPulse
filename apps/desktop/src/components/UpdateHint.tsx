@@ -1,4 +1,4 @@
-import { Button, Hint, Nyu } from '@uwusuite/design';
+import { Button, Hint, NyuScene } from '@uwusuite/design';
 import { useState } from 'react';
 import { errorText } from '../api';
 import { t, useLanguage } from '../lib/i18n';
@@ -11,7 +11,7 @@ type Props = {
 };
 
 /**
- * Nyu's quiet note that a new version is downloaded and ready. "Später"
+ * The quiet note that a new version is downloaded and ready. "Später"
  * leaves it for the next start, when it is installed before the server comes
  * up; "Jetzt neu starten" hands over to the setup right away.
  */
@@ -25,7 +25,7 @@ export function UpdateHint({ update, onLater, onRestart }: Props) {
   return (
     <aside className="update-hint" aria-live="polite">
       <div className="update-hint-head">
-        <Nyu shell="box" size={40} mood="sparkle" title="Nyu" />
+        <NyuScene name="sparkle" size={48} />
         <div>
           <p className="update-hint-title">{t('Ein Update ist bereit ✧')}</p>
           <p className="update-hint-meta">

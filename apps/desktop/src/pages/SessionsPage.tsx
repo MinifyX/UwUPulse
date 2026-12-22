@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState, Hint, ICONS, Nyu, Spinner, Tag } from '@uwusuite/design';
+import { Button, Card, EmptyState, Hint, ICONS, NyuScene, Spinner, Tag } from '@uwusuite/design';
 import { useEffect, useMemo, useState } from 'react';
 import {
   api,
@@ -61,7 +61,7 @@ export function SessionsPage() {
       )}
       {sessions && sessions.length === 0 && (
         <EmptyState
-          art={<Nyu shell="box" mood="sleepy" size={110} />}
+          art={<NyuScene name="empty" />}
           title={t('Noch keine Session')}
           body={t(
             'Sobald Werte kommen, nimmt UwUPulse eine Session auf (in den Einstellungen abschaltbar).',

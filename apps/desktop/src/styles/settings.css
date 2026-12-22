@@ -75,13 +75,13 @@
 }
 
 .font-picker button:hover {
-  border-color: var(--uwu-pink);
+  border-color: var(--uwu-accent);
 }
 
 .font-picker button[aria-checked='true'] {
-  border-color: var(--uwu-pink);
-  background: var(--uwu-pink-tint);
-  color: var(--uwu-pink-ink);
+  border-color: var(--uwu-accent);
+  background: var(--uwu-accent-tint);
+  color: var(--uwu-accent-ink);
 }
 
 [data-contrast='high'] .font-picker button[aria-checked='true'] {
@@ -191,7 +191,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--uwu-pink-ink);
+  color: var(--uwu-accent-ink);
   font-size: inherit;
   font-weight: 600;
   cursor: pointer;

@@ -51,6 +51,16 @@
         }
       }
     },
+    "Allow the camera for UwUPulse in Settings to scan the QR code. Or pick your computer under Nearby and compare a code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube UwUPulse in den Einstellungen die Kamera, um den QR-Code zu scannen. Oder wähle deinen Computer unter „In der Nähe“ und vergleiche einen Code."
+          }
+        }
+      }
+    },
     "Any Bluetooth chest strap with the standard heart rate profile works. Wear it so it wakes up.": {
       "localizations": {
         "de": {
@@ -97,6 +107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bluetooth ist ausgeschaltet."
+          }
+        }
+      }
+    },
+    "Camera access is off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Zugriff auf die Kamera"
           }
         }
       }
@@ -301,12 +321,52 @@
         }
       }
     },
+    "Get the desktop app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop-App laden"
+          }
+        }
+      }
+    },
+    "Get the free desktop app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenlose Desktop-App laden"
+          }
+        }
+      }
+    },
+    "Getting started": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So geht’s los"
+          }
+        }
+      }
+    },
     "Health data is not available on this device.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Gesundheitsdaten sind auf diesem Gerät nicht verfügbar."
+          }
+        }
+      }
+    },
+    "Help and feedback": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe und Feedback"
           }
         }
       }
@@ -441,6 +501,16 @@
         }
       }
     },
+    "Open Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen öffnen"
+          }
+        }
+      }
+    },
     "Open UwUPulse on your computer and choose “Pair iPhone”. Then scan the QR code or pick the computer below.": {
       "localizations": {
         "de": {
@@ -551,6 +621,16 @@
         }
       }
     },
+    "Privacy policy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        }
+      }
+    },
     "Put on your strap and wet the electrodes. It shows up below as soon as it wakes up.": {
       "localizations": {
         "de": {
@@ -657,6 +737,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sichere Verbindung…"
+          }
+        }
+      }
+    },
+    "Source code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellcode"
           }
         }
       }
@@ -781,6 +871,16 @@
         }
       }
     },
+    "The watch did not answer. Stop the workout on your watch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Watch hat nicht geantwortet. Beende das Training auf der Watch."
+          }
+        }
+      }
+    },
     "The watch did not start the workout.": {
       "localizations": {
         "de": {
@@ -851,6 +951,26 @@
         }
       }
     },
+    "UwUPulse is not a medical device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UwUPulse ist kein Medizinprodukt."
+          }
+        }
+      }
+    },
+    "UwUPulse may not start workouts. Allow it in the Health app: your picture, then Apps, then UwUPulse.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UwUPulse darf keine Trainings starten. Erlaube es in der Health-App: dein Profilbild, dann Apps, dann UwUPulse."
+          }
+        }
+      }
+    },
     "Version %@": {
       "localizations": {
         "de": {
@@ -877,6 +997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Warte auf Brustgurt…"
+          }
+        }
+      }
+    },
+    "Wear your Apple Watch or a Bluetooth chest strap to measure. To see your heart rate on your computer, install the free desktop app and pair it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Messen trägst du deine Apple Watch oder einen Bluetooth-Brustgurt. Damit dein Puls auf dem Computer erscheint, installiere dort die kostenlose Desktop-App und kopple sie."
           }
         }
       }

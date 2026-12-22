@@ -11,6 +11,7 @@ import {
 import { useTauriWindow } from '@uwusuite/design/tauri';
 import type { MouseEvent, ReactNode } from 'react';
 import { backendKind, inTauri } from '../api';
+import { AppSymbol } from './AppSymbol';
 import { t, useLanguage } from '../lib/i18n';
 
 export const platform = detectPlatform();
@@ -70,7 +71,7 @@ function Bar({ onSettings, children, controls }: Props & { controls: WindowContr
       <SuiteTitleBar
         platform={platform}
         controls={controls}
-        brand={<Wordmark product="Pulse" shell="box" className="text-body" />}
+        brand={<Wordmark product="Pulse" icon={<AppSymbol />} className="text-body" />}
         actions={
           <>
             {children}

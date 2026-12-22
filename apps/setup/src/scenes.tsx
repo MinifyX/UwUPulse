@@ -1,80 +1,29 @@
-import type { ReactNode } from 'react';
-import { Heart, NYU, NyuFigure, NyuScene, Paw, PulseLine, Shadow, Star, Sticker } from './nyu';
+import { Nyu, NyuScene, type NyuPose, type NyuSceneName } from '@uwusuite/design';
+import symbol from '../../../brand/uwupulse-symbol.svg';
+import { useNyuLoaded } from './nyu';
 
-// Installer scenes on the 320 × 220 canvas of the scenes in nyu.tsx.
+// The installer's moments with the package's painted Nyu (main.tsx loads her
+// poses). A build without them shows the app's symbol with a beating heart.
 
-function Canvas({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      viewBox="-10 -10 340 230"
-      className="nyu-host nyu-blink w-full overflow-visible"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      {children}
-    </svg>
-  );
+const SIZE = 'mx-auto h-40 w-auto max-w-full';
+
+function Scene({
+  pose,
+  scene,
+  motion,
+}: {
+  pose?: NyuPose;
+  scene?: NyuSceneName;
+  motion?: 'bob' | 'hop';
+}) {
+  if (!useNyuLoaded())
+    return <img src={symbol} alt="" draggable={false} className={`${SIZE} setup-heartbeat`} />;
+  if (scene) return <NyuScene name={scene} motion={motion} className={SIZE} />;
+  return pose ? <Nyu pose={pose} motion={motion} className={SIZE} /> : null;
 }
 
-/** Nyu hops and tosses little hearts into a box with a pulse line on it. */
-export function WorkingScene() {
-  const S = { stroke: NYU.ink, strokeWidth: 6 } as const;
-  return (
-    <Canvas>
-      <Shadow cx={150} rx={120} />
-      <Sticker edge={18}>
-        <path d="M206 134 L178 116 L190 102 L226 134Z" fill={NYU.kraftLight} {...S} />
-        <path d="M290 134 L318 116 L306 102 L270 134Z" fill={NYU.kraftLight} {...S} />
-        <path d="M200 134 H296 L288 200 H208Z" fill={NYU.kraft} {...S} />
-        <PulseLine x={214} y={170} width={68} />
-      </Sticker>
-      {[0, 1, 2].map((index) => (
-        <g key={index} className="setup-toss" style={{ animationDelay: `${index * 0.55}s` }}>
-          <Sticker edge={12}>
-            <Heart x={118} y={92} size={0.8} />
-          </Sticker>
-        </g>
-      ))}
-      <g className="setup-hop">
-        <NyuFigure
-          mood="happy"
-          x={92}
-          y={134}
-          scale={0.52}
-          tilt={-4}
-          edge={30}
-          front={<Paw x={236} y={100} />}
-        />
-      </g>
-      <Sticker edge={12}>
-        <Star x={292} y={44} r={11} />
-        <Star x={30} y={40} r={8} />
-      </Sticker>
-    </Canvas>
-  );
-}
-
-export function GoodbyeScene() {
-  return <NyuScene name="goodbye" className="w-full" />;
-}
-
-export function WelcomeScene() {
-  return <NyuScene name="welcome" className="w-full" />;
-}
-
-export function DoneScene() {
-  return (
-    <div className="animate-pop w-full">
-      <NyuScene name="done" className="w-full" />
-    </div>
-  );
-}
-
-export function ErrorScene() {
-  return <NyuScene name="loadError" className="w-full" />;
-}
-
-export function PuzzledScene() {
-  return <NyuScene name="puzzled" className="w-full" />;
-}
+export const WelcomeScene = () => <Scene pose="winkt" />;
+export const WorkingScene = () => <Scene pose="wartet" motion="bob" />;
+export const DoneScene = () => <Scene scene="done" motion="hop" />;
+export const PuzzledScene = () => <Scene scene="puzzled" />;
+export const GoodbyeScene = () => <Scene scene="goodbye" />;

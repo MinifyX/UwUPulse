@@ -47,6 +47,10 @@ final class WatchWorkoutManager: NSObject {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
         do {
             try await healthStore.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [Self.heartRateType])
+            guard healthStore.authorizationStatus(for: HKObjectType.workoutType()) != .sharingDenied else {
+                errorMessage = String(localized: "Allow UwUPulse in the Health app on your iPhone.")
+                return false
+            }
             return true
         } catch {
             errorMessage = error.localizedDescription
@@ -65,30 +69,40 @@ final class WatchWorkoutManager: NSObject {
         do {
             let session = try HKWorkoutSession(healthStore: healthStore, configuration: configuration)
             let builder = session.associatedWorkoutBuilder()
-            let source = HKLiveWorkoutDataSource(healthStore: healthStore, workoutConfiguration: configuration)
-            // Heart rate only: no energy or distance, so the session adds as little as possible to the
-            // Activity rings. The running session itself can still credit Exercise minutes (no API avoids that).
-            for type in source.typesToCollect where type != Self.heartRateType {
-                source.disableCollection(for: type)
-            }
-            builder.dataSource = source
+            builder.dataSource = dataSource(for: configuration)
             adopt(session: session, builder: builder)
             let now = Date()
             session.startActivity(with: now)
             try await builder.beginCollection(at: now)
+            // The phone may have asked to stop meanwhile.
+            guard phase == .starting else { return }
             phase = .running
             await mirror()
         } catch {
             errorMessage = error.localizedDescription
+            session?.end()
+            builder?.discardWorkout()
             reset()
         }
+    }
+
+    /// Heart rate only: no energy or distance, so the session adds as little as possible to the
+    /// Activity rings. The running session itself can still credit Exercise minutes (no API avoids that).
+    private func dataSource(for configuration: HKWorkoutConfiguration) -> HKLiveWorkoutDataSource {
+        let source = HKLiveWorkoutDataSource(healthStore: healthStore, workoutConfiguration: configuration)
+        for type in source.typesToCollect where type != Self.heartRateType {
+            source.disableCollection(for: type)
+        }
+        return source
     }
 
     /// Re-attaches a session that survived an app relaunch.
     func recover() async {
         do {
             guard let session = try await healthStore.recoverActiveWorkoutSession() else { return }
-            adopt(session: session, builder: session.associatedWorkoutBuilder())
+            let builder = session.associatedWorkoutBuilder()
+            if builder.dataSource == nil { builder.dataSource = dataSource(for: session.workoutConfiguration) }
+            adopt(session: session, builder: builder)
             phase = .running
             await mirror()
         } catch {
@@ -114,11 +128,11 @@ final class WatchWorkoutManager: NSObject {
         mirrorAttemptAt = .now
         do {
             try await session.startMirroringToCompanionDevice()
+            guard self.session === session else { return }
             isMirrored = true
         } catch {
-            // The watch keeps measuring; the phone just won't receive values.
+            // The watch keeps measuring and the status line says the iPhone is missing.
             isMirrored = false
-            errorMessage = error.localizedDescription
         }
     }
 
@@ -128,6 +142,10 @@ final class WatchWorkoutManager: NSObject {
             builder.discardWorkout()
         }
         reset()
+    }
+
+    private func isCurrent(_ id: ObjectIdentifier) -> Bool {
+        session.map { ObjectIdentifier($0) } == id
     }
 
     private func reset() {
@@ -176,7 +194,9 @@ extension WatchWorkoutManager: HKWorkoutSessionDelegate {
         _ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState,
         from fromState: HKWorkoutSessionState, date: Date
     ) {
+        let id = ObjectIdentifier(workoutSession)
         Task { @MainActor in
+            guard self.isCurrent(id) else { return }
             switch toState {
             case .stopped: self.session?.end()
             case .ended: await self.handleEnded(at: date)
@@ -187,7 +207,13 @@ extension WatchWorkoutManager: HKWorkoutSessionDelegate {
 
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
         let message = error.localizedDescription
-        Task { @MainActor in self.errorMessage = message }
+        let id = ObjectIdentifier(workoutSession)
+        Task { @MainActor in
+            guard self.isCurrent(id) else { return }
+            self.errorMessage = message
+            self.session?.end()
+            await self.handleEnded(at: .now)
+        }
     }
 
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didReceiveDataFromRemoteWorkoutSession data: [Data]) {

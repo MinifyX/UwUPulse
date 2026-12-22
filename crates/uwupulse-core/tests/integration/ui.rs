@@ -400,3 +400,35 @@ async fn a_new_port_is_answered_before_the_restart() {
     let (status, now) = rpc_at(second, &ui.secret, "get_settings", Value::Null).await;
     assert_eq!((status, now["port"].clone()), (200, json!(second)));
 }
+
+/// The dock must open even with the port taken, and never through whatever
+/// holds that port: the address carries the secret.
+#[tokio::test]
+async fn a_taken_port_leaves_the_page_reachable() {
+    let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = taken.local_addr().unwrap().port();
+    let files = tempfile::tempdir().unwrap();
+    let config = files.path().join("config");
+    std::fs::create_dir_all(&config).unwrap();
+    std::fs::write(
+        config.join("settings.json"),
+        format!(r#"{{"lanEnabled":false,"port":{port}}}"#),
+    )
+    .unwrap();
+    let mut opts = PulseOptions::new(config, files.path().join("data"));
+    opts.bonjour = false;
+    opts.ui = Some(UiOptions {
+        dir: files.path().to_owned(),
+        host: Arc::new(ObsHost),
+    });
+    let pulse = uwupulse_core::Pulse::start(opts).await.unwrap();
+    let info = pulse.server_info();
+    assert!(info.error.is_some());
+    assert_ne!(info.port, port);
+    let url = pulse.ui_url().unwrap();
+    let secret = url.split("#s=").nth(1).unwrap();
+    let (status, settings) = rpc_at(info.port, secret, "get_settings", Value::Null).await;
+    assert_eq!(status, 200);
+    assert_eq!(settings["port"], port);
+    pulse.shutdown().await;
+}

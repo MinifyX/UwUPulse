@@ -175,7 +175,7 @@ impl Pulse {
             }
         };
         std::fs::create_dir_all(&opts.data_dir)?;
-        let recorder = Recorder::open(&opts.data_dir.join("pulse.db"))?;
+        let recorder = Recorder::open_or_replace(&opts.data_dir.join("pulse.db"))?;
         let desk_name = opts
             .device_name
             .as_deref()
@@ -197,6 +197,7 @@ impl Pulse {
             events,
             live: Mutex::new(LiveState {
                 current: None,
+                from: None,
                 last_at: None,
                 live: false,
                 sources: Default::default(),
@@ -459,7 +460,7 @@ impl Pulse {
     pub fn save_widget(&self, widget: Value) -> Result<Value, Error> {
         let widget = widgets::normalize(widget).map_err(Error::Invalid)?;
         let id = widgets::id_of(&widget).to_owned();
-        let list = {
+        self.0.store.exclusive(|store| {
             let mut w = self.0.widgets.lock();
             match w.iter().position(|x| widgets::id_of(x) == id) {
                 Some(i) => w[i] = widget.clone(),
@@ -468,9 +469,10 @@ impl Pulse {
                 }
                 None => w.push(widget.clone()),
             }
-            w.clone()
-        };
-        self.0.store.write("widgets.json", &list, false)?;
+            let list = w.clone();
+            drop(w);
+            Ok(store.write("widgets.json", &list, false)?)
+        })?;
         self.0.emit(Event::Widget {
             id,
             config: widget.clone(),
@@ -479,17 +481,17 @@ impl Pulse {
     }
 
     pub fn delete_widget(&self, id: &str) -> Result<(), Error> {
-        let list = {
+        self.0.store.exclusive(|store| {
             let mut w = self.0.widgets.lock();
             let before = w.len();
             w.retain(|x| widgets::id_of(x) != id);
             if w.len() == before {
                 return Err(Error::NotFound);
             }
-            w.clone()
-        };
-        self.0.store.write("widgets.json", &list, false)?;
-        Ok(())
+            let list = w.clone();
+            drop(w);
+            Ok(store.write("widgets.json", &list, false)?)
+        })
     }
 
     // --- Sessions ----------------------------------------------------------
@@ -541,7 +543,9 @@ impl Pulse {
         if rebind {
             self.restart_server().await;
             let failed = self.0.server_status.lock().error.clone();
-            if let Some(err) = failed {
+            // Still the same taken port: the other settings are fine to keep.
+            let moved = old.port != new.port || old.lan_enabled != new.lan_enabled;
+            if let Some(err) = failed.filter(|_| moved) {
                 *self.0.settings.lock() = old;
                 self.restart_server().await;
                 return Err(Error::Server(err));

@@ -1,4 +1,4 @@
-import { Button, Dialog, Nyu } from '@uwusuite/design';
+import { Button, Dialog, NyuScene } from '@uwusuite/design';
 import { useEffect, useState } from 'react';
 import { api, errorText, events, type PairRequest } from '../api';
 import { formatCode } from '../lib/format.ts';
@@ -60,6 +60,7 @@ export function PairRequestDialog() {
 
   return (
     <Dialog
+      padded
       open={!!request}
       onClose={() => void answer(false)}
       closeOnOutsideClick={false}
@@ -78,7 +79,7 @@ export function PairRequestDialog() {
     >
       {request && (
         <div className="pair-request">
-          <Nyu shell="box" mood="puzzled" size={72} />
+          <NyuScene name="pair" size={88} />
           <p className="dialog-lead">
             {t('„{name}“ möchte sich koppeln. Zeigt das iPhone denselben Code?', {
               name: request.deviceName,

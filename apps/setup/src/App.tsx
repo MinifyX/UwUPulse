@@ -14,15 +14,9 @@ import { useTauriWindow } from '@uwusuite/design/tauri';
 import clsx from 'clsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, type Info, type Options } from './api';
-import {
-  DoneScene,
-  ErrorScene,
-  GoodbyeScene,
-  PuzzledScene,
-  WelcomeScene,
-  WorkingScene,
-} from './scenes';
+import { DoneScene, GoodbyeScene, PuzzledScene, WelcomeScene, WorkingScene } from './scenes';
 import { pling } from './sound';
+import symbol from '../../../brand/uwupulse-symbol.svg';
 import { fill, texts as t } from './texts';
 
 type Screen =
@@ -123,7 +117,13 @@ function Bar({ busy, muted, onToggleSound, controls }: BarProps & { controls: Wi
           platform="windows"
           controls={controls}
           maximizable={false}
-          brand={<Wordmark product="Pulse" shell="box" className="text-body" />}
+          brand={
+            <Wordmark
+              product="Pulse"
+              icon={<img src={symbol} alt="" width={20} height={20} draggable={false} />}
+              className="text-body"
+            />
+          }
           actions={
             <TitleBarAction label={muted ? t.soundOn : t.soundOff} onClick={onToggleSound}>
               <Icon icon={muted ? ICONS.soundOff : ICONS.sound} size="sm" />
@@ -343,7 +343,7 @@ export function App() {
         )}
         {obs.available && (
           <div className="setup-card animate-slide-up rounded-dialog mt-4 w-full p-2">
-            <p className="text-pink-solid text-caption px-2 pt-1 font-extrabold tracking-wide uppercase">
+            <p className="text-accent-solid text-caption px-2 pt-1 font-extrabold tracking-wide uppercase">
               {t.components}
             </p>
             <SetupToggle
@@ -388,7 +388,7 @@ export function App() {
         {optionsOpen && (
           <div className="setup-card animate-slide-up rounded-dialog mt-1 w-full p-3">
             <div className="flex items-center gap-2 px-2 pb-1">
-              <Icon icon={ICONS.folder} size="sm" className="text-pink-solid shrink-0" />
+              <Icon icon={ICONS.folder} size="sm" className="text-accent-solid shrink-0" />
               <span className="min-w-0 flex-1">
                 <span className="text-plum-soft text-caption block font-bold">{t.folder}</span>
                 <span className="text-meta block truncate font-semibold" title={options.dir}>
@@ -397,7 +397,7 @@ export function App() {
               </span>
               <button
                 type="button"
-                className="hover:bg-pink-tint text-pink-solid text-caption shrink-0 rounded-full px-3 py-1 font-bold"
+                className="hover:bg-accent-tint text-accent-solid text-caption shrink-0 rounded-full px-3 py-1 font-bold"
                 onClick={async () => {
                   const dir = await api.pickFolder(options.dir);
                   if (dir) setOptions({ ...options, dir });
@@ -487,7 +487,7 @@ export function App() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            className="h-4 overflow-hidden rounded-full bg-white/80 p-[3px] shadow-[inset_0_1px_3px_rgb(75_29_63/0.12)]"
+            className="h-4 overflow-hidden rounded-full setup-panel p-[3px] shadow-[inset_0_1px_3px_rgb(75_29_63/0.12)]"
           >
             <div
               className="setup-bar h-full rounded-full"
@@ -547,13 +547,13 @@ export function App() {
           </Hint>
         )}
         <div className="setup-card animate-slide-up rounded-dialog mt-4 w-full px-4 py-3">
-          <p className="text-pink-solid text-caption pb-1 font-extrabold tracking-wide uppercase">
+          <p className="text-accent-solid text-caption pb-1 font-extrabold tracking-wide uppercase">
             {t.tipsTitle}
           </p>
           <ul className="flex flex-col gap-1.5">
             {t.tips.map((tip) => (
               <li key={tip} className="text-meta flex gap-2 leading-snug">
-                <Icon icon={ICONS.done} size="xs" className="text-pink-solid mt-0.5 shrink-0" />
+                <Icon icon={ICONS.done} size="xs" className="text-accent-solid mt-0.5 shrink-0" />
                 {tip}
               </li>
             ))}
@@ -580,8 +580,8 @@ export function App() {
   if (screen === 'error') {
     return shell(
       <>
-        <Stage scene={<ErrorScene />} title={t.errorTitle} />
-        <p className="text-plum-soft text-caption selectable mt-3 w-full rounded-2xl bg-white/80 px-4 py-3 text-center break-words select-text">
+        <Stage scene={null} title={t.errorTitle} />
+        <p className="text-plum-soft text-caption selectable mt-3 w-full rounded-2xl setup-panel px-4 py-3 text-center break-words select-text">
           {error}
         </p>
         <div className="flex items-center gap-2 pt-5">

@@ -580,7 +580,8 @@ mod tests {
             Some("1.0.0")
         );
         assert!(!layout.remembered_options().desktop_shortcut);
-        assert!(layout.remembered_options().obs);
+        // Offered only by a setup that carries the plugin; a plain test build does not.
+        assert_eq!(layout.remembered_options().obs, obs::has_payload());
 
         uninstall(layout, &dir, true, &mut |_, _| {}).unwrap();
         assert!(!plugin_dir.exists(), "uninstalling removes the plugin");

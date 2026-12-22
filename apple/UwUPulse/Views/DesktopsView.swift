@@ -1,3 +1,4 @@
+import AVFoundation
 import PulseKit
 import SwiftUI
 import VisionKit
@@ -5,6 +6,7 @@ import VisionKit
 struct DesktopsView: View {
     @Environment(AppModel.self) private var model
     @State private var scannerShown = false
+    @State private var cameraDenied = false
     @State private var scanError: String?
 
     var body: some View {
@@ -14,51 +16,58 @@ struct DesktopsView: View {
                     EmptyState(
                         title: "No desktop paired yet",
                         message: "Open UwUPulse on your computer and choose “Pair iPhone”. Then scan the QR code or pick the computer below.",
-                        mood: .sleepy,
-                        action: QRScannerView.isAvailable ? ("Scan QR code", "qrcode.viewfinder", { scannerShown = true }) : nil
+                        symbol: "desktopcomputer",
+                        action: QRScannerView.isSupported ? ("Scan QR code", "qrcode.viewfinder", { openScanner() }) : nil
                     )
                     .frame(maxWidth: .infinity)
                     if let scanError {
                         Text(scanError)
                             .font(UwUFont.style(.footnote))
-                            .foregroundStyle(Palette.danger)
+                            .foregroundStyle(Palette.dangerInk)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                     }
+                    Link(destination: ProjectLink.download) {
+                        Label("Get the free desktop app", systemImage: "arrow.down.circle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .font(UwUFont.style(.subheadline, weight: .semibold))
+                    .foregroundStyle(Palette.pinkInk)
                 }
                 .listRowBackground(Color.clear)
             } else {
                 Section {
-                ForEach(model.links.desktops) { desktop in
-                    DesktopStatusRow(name: desktop.name, connection: model.links.connections[desktop.id])
-                        .swipeActions {
-                            Button("Remove", role: .destructive) { model.links.remove(desktop) }
-                        }
-                        .contextMenu {
-                            Button("Reconnect", systemImage: "arrow.clockwise") {
-                                model.links.connections[desktop.id]?.reconnectNow()
+                    ForEach(model.links.desktops) { desktop in
+                        DesktopStatusRow(name: desktop.name, connection: model.links.connections[desktop.id])
+                            .swipeActions {
+                                Button("Remove", role: .destructive) { model.links.remove(desktop) }
                             }
-                            Button("Remove", systemImage: "trash", role: .destructive) { model.links.remove(desktop) }
-                        }
+                            .contextMenu {
+                                Button("Reconnect", systemImage: "arrow.clockwise") {
+                                    model.links.connections[desktop.id]?.reconnectNow()
+                                }
+                                Button("Remove", systemImage: "trash", role: .destructive) { model.links.remove(desktop) }
+                            }
+                    }
+                } header: {
+                    SectionHeader("Paired")
                 }
-            } header: {
-                SectionHeader("Paired")
-            }
 
-            Section {
-                Button("Scan QR code", systemImage: "qrcode.viewfinder") { scannerShown = true }
-                    .foregroundStyle(Palette.pinkSolid)
-                    .disabled(!QRScannerView.isAvailable)
-                if let scanError {
-                    Text(scanError).font(UwUFont.style(.footnote)).foregroundStyle(Palette.danger)
+                Section {
+                    Button("Scan QR code", systemImage: "qrcode.viewfinder") { openScanner() }
+                        .foregroundStyle(Palette.pinkInk)
+                        .disabled(!QRScannerView.isSupported)
+                    if let scanError {
+                        Text(scanError).font(UwUFont.style(.footnote)).foregroundStyle(Palette.dangerInk)
+                    }
                 }
-            }
             }
 
             Section {
                 if model.links.browser.permissionDenied {
                     Label("Allow local network access for UwUPulse in Settings to find your computer.", systemImage: "wifi.exclamationmark")
                         .foregroundStyle(Palette.muted)
+                    OpenSettingsButton()
                 } else if model.links.unpairedNearby.isEmpty {
                     HStack(spacing: 10) {
                         ProgressView()
@@ -77,7 +86,7 @@ struct DesktopsView: View {
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(Palette.faint)
+                                    .foregroundStyle(Palette.muted)
                             }
                         }
                     }
@@ -90,6 +99,12 @@ struct DesktopsView: View {
         }
         .suiteList()
         .navigationTitle("Desktops")
+        .alert("Camera access is off", isPresented: $cameraDenied) {
+            OpenSettingsButton()
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Allow the camera for UwUPulse in Settings to scan the QR code. Or pick your computer under Nearby and compare a code.")
+        }
         .sheet(isPresented: $scannerShown) {
             NavigationStack {
                 QRScannerView { payload in
@@ -105,6 +120,20 @@ struct DesktopsView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// The live scanner only counts as available once the camera is allowed, so ask first.
+    private func openScanner() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            scannerShown = true
+        case .notDetermined:
+            Task {
+                if await AVCaptureDevice.requestAccess(for: .video) { scannerShown = true } else { cameraDenied = true }
+            }
+        default:
+            cameraDenied = true
         }
     }
 
@@ -201,7 +230,7 @@ struct PairingSheet: View {
                     Button {
                         pairing.confirmSAS()
                     } label: {
-                        Text("Codes match").frame(maxWidth: .infinity)
+                        Text("Codes match").frame(maxWidth: .infinity).foregroundStyle(Palette.onAccent)
                     }
                     .primaryButton()
                     .tint(Palette.pinkSolid)
@@ -255,7 +284,7 @@ struct ConfirmOfferSheet: View {
                 }
                 Section {
                     Button("Pair", systemImage: "link") { model.confirmOffer(confirmation) }
-                        .foregroundStyle(Palette.pinkSolid)
+                        .foregroundStyle(Palette.pinkInk)
                 }
             }
             .suiteList()
@@ -275,9 +304,7 @@ struct ConfirmOfferSheet: View {
 struct QRScannerView: UIViewControllerRepresentable {
     var onScan: (String) -> Void
 
-    static var isAvailable: Bool {
-        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
-    }
+    static var isSupported: Bool { DataScannerViewController.isSupported }
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let scanner = DataScannerViewController(
@@ -294,6 +321,8 @@ struct QRScannerView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ controller: DataScannerViewController, context: Context) {
         context.coordinator.onScan = onScan
+        // In case the camera was not ready yet when the sheet opened.
+        if !controller.isScanning, !context.coordinator.delivered { try? controller.startScanning() }
     }
 
     static func dismantleUIViewController(_ controller: DataScannerViewController, coordinator: Coordinator) {
@@ -305,7 +334,7 @@ struct QRScannerView: UIViewControllerRepresentable {
     @MainActor
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         var onScan: (String) -> Void
-        private var delivered = false
+        private(set) var delivered = false
 
         init(onScan: @escaping (String) -> Void) { self.onScan = onScan }
 

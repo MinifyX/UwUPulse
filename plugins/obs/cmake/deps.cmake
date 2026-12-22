@@ -138,6 +138,8 @@ message(STATUS "Configuring OBS ${obs_version}")
 execute_process(
   COMMAND "${CMAKE_COMMAND}" -S "${obs_src}" -B "${obs_build}" ${generator} "${platform_arg}"
           -DOBS_CMAKE_VERSION:STRING=3.0.0 -DENABLE_PLUGINS:BOOL=OFF -DENABLE_FRONTEND:BOOL=OFF
+          # A newer compiler warns about more than OBS was written against.
+          -DCMAKE_COMPILE_WARNING_AS_ERROR:BOOL=OFF
           -DENABLE_UI:BOOL=OFF -DENABLE_SCRIPTING:BOOL=OFF
           -DOBS_VERSION_OVERRIDE:STRING=${obs_version} "-DCMAKE_PREFIX_PATH=${prefix_path}"
   OUTPUT_FILE "${DEPS_DIR}/obs-configure.log"

@@ -11,7 +11,7 @@ struct StrapsView: View {
                 Section {
                     StrapStatusRow()
                     Button("Forget strap", role: .destructive) { straps.forget() }
-                        .foregroundStyle(Palette.danger)
+                        .foregroundStyle(Palette.dangerInk)
                 } header: {
                     SectionHeader("Your strap")
                 }
@@ -23,7 +23,7 @@ struct StrapsView: View {
                     EmptyState(
                         title: "No chest strap yet",
                         message: "Put on your strap and wet the electrodes. It shows up below as soon as it wakes up.",
-                        mood: .sleepy
+                        symbol: "dot.radiowaves.left.and.right"
                     )
                 }
                 .listRowBackground(Color.clear)
@@ -33,6 +33,7 @@ struct StrapsView: View {
                 switch straps.bluetoothState {
                 case .unauthorized:
                     StatusRow("Allow Bluetooth for UwUPulse in Settings.", symbol: "exclamationmark.triangle.fill", color: Palette.warning)
+                    OpenSettingsButton()
                 case .poweredOff:
                     StatusRow("Bluetooth is turned off.", symbol: "exclamationmark.triangle.fill", color: Palette.warning)
                 case .unsupported:

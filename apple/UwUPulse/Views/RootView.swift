@@ -32,13 +32,14 @@ struct RootView: View {
 struct PulsingHeart: View {
     var bpm: Int?
     var size: CGFloat = 120
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let heart = Image(systemName: bpm != nil ? "heart.fill" : "heart")
             .font(.system(size: size))
             .foregroundStyle(Palette.pink.gradient)
             .accessibilityHidden(true)
-        if let bpm {
+        if let bpm, !reduceMotion {
             let period = 60.0 / Double(max(40, min(bpm, 200)))
             heart.phaseAnimator([false, true]) { view, beat in
                 view.scaleEffect(beat ? 1.12 : 1.0)

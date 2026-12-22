@@ -351,6 +351,9 @@ async fn stream(inner: &Arc<Inner>, id: &str) -> Result<(), Error> {
         (d.pid.clone(), d.name.clone())
     };
     let p = adapter.peripheral(&pid).await.map_err(ble_err)?;
+    // Before connecting, so no drop after it is missed. The notifications alone
+    // don't tell: their stream stays open when the strap goes away.
+    let mut drops = adapter.events().await.map_err(ble_err)?;
     if !p.is_connected().await.unwrap_or(false) {
         tokio::time::timeout(CONNECT_TIMEOUT, p.connect())
             .await
@@ -379,11 +382,26 @@ async fn stream(inner: &Arc<Inner>, id: &str) -> Result<(), Error> {
         last_ts: None,
         detail: None,
     });
-    while let Some(n) = notes.next().await {
+    loop {
+        let n = tokio::select! {
+            n = notes.next() => match n {
+                Some(n) => n,
+                None => break,
+            },
+            ev = drops.next() => match ev {
+                Some(CentralEvent::DeviceDisconnected(gone)) if gone == pid => break,
+                Some(_) => continue,
+                None => break,
+            },
+        };
         if n.uuid != hrm_uuid {
             continue;
         }
         if let Some(hr) = hrm::parse(&n.value) {
+            // Taken off: many straps keep sending their last value.
+            if hr.contact == Some(false) {
+                continue;
+            }
             inner.ingest(
                 &src_id,
                 HrSample {
@@ -395,5 +413,7 @@ async fn stream(inner: &Arc<Inner>, id: &str) -> Result<(), Error> {
             );
         }
     }
+    // Lets go of what the system still holds, so the next connect starts clean.
+    let _ = p.disconnect().await;
     Ok(())
 }

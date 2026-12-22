@@ -79,23 +79,33 @@ pub(crate) async fn start(inner: &Arc<Inner>) {
     } else {
         Ipv4Addr::LOCALHOST
     };
+    let mut error = None;
     let listener = match TcpListener::bind((ip, port)).await {
         Ok(l) => l,
         Err(e) => {
             log::error!("cannot listen on {ip}:{port}: {e}");
-            *inner.server_status.lock() = crate::hub::ServerStatus {
-                port,
-                lan,
-                error: Some(format!("Port {port} is not available: {e}")),
+            error = Some(format!("Port {port} is not available: {e}"));
+            // The page that could change the port is served from here (the OBS
+            // dock), so it gets a free one, on this computer only. Whatever
+            // holds the real port must not see the page's secret either.
+            let spare = match inner.ui {
+                Some(_) => TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.ok(),
+                None => None,
             };
-            return;
+            match spare {
+                Some(l) => l,
+                None => {
+                    *inner.server_status.lock() = crate::hub::ServerStatus { port, lan, error };
+                    return;
+                }
+            }
         }
     };
     let bound = listener.local_addr().map(|a| a.port()).unwrap_or(port);
     *inner.server_status.lock() = crate::hub::ServerStatus {
         port: bound,
         lan,
-        error: None,
+        error,
     };
     log::info!("listening on {ip}:{bound}");
     let (stop, stopped) = oneshot::channel::<()>();

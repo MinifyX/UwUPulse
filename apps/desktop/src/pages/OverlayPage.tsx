@@ -5,7 +5,7 @@ import {
   Hint,
   IconButton,
   ICONS,
-  Nyu,
+  NyuScene,
   Pill,
   Segmented,
 } from '@uwusuite/design';
@@ -133,7 +133,7 @@ export function OverlayPage() {
 
       {saved && all.length === 0 && (
         <EmptyState
-          art={<Nyu shell="box" mood="puzzled" size={110} />}
+          art={<NyuScene name="puzzled" />}
           title={t('Noch kein Widget')}
           body={t('Ein Widget ist eine Browserquelle für OBS mit deiner Herzfrequenz.')}
           action={

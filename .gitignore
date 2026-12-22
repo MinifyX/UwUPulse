@@ -30,3 +30,6 @@ apple/Config/*.local.xcconfig
 .claude/worktrees/
 apple/PulseKit/.build/
 .build/
+
+# Nyu's pictures are private; release builds fetch them (.github/workflows/installers.yml).
+apps/*/public/nyu/

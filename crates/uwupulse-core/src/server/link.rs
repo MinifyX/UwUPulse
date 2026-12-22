@@ -150,6 +150,7 @@ impl<'a> SasClaim<'a> {
         }
         p.sas = Some(SasSlot {
             request_id: String::new(),
+            request: None,
             answer: None,
         });
         Some(Self(inner))
@@ -392,15 +393,17 @@ async fn confirm_sas(
 ) -> (String, bool) {
     let request_id = uuid::Uuid::new_v4().to_string();
     let (tx, mut rx) = oneshot::channel();
-    if let Some(slot) = inner.pairing.lock().sas.as_mut() {
-        slot.request_id = request_id.clone();
-        slot.answer = Some(tx);
-    }
-    inner.emit(Event::PairRequest(PairRequest {
+    let request = PairRequest {
         request_id: request_id.clone(),
         device_name: peer.name.clone(),
         code: code.to_owned(),
-    }));
+    };
+    if let Some(slot) = inner.pairing.lock().sas.as_mut() {
+        slot.request_id = request_id.clone();
+        slot.request = Some(request.clone());
+        slot.answer = Some(tx);
+    }
+    inner.emit(Event::PairRequest(request));
     let mut generation = inner.generation.subscribe();
     let deadline = tokio::time::sleep(limits::SAS_TIMEOUT);
     tokio::pin!(deadline);
@@ -442,29 +445,32 @@ async fn confirm_sas(
     (request_id, ok)
 }
 
-/// At most [`limits::MAX_MSGS_PER_SEC`] messages per one-second window.
+/// What may arrive at once after a stall: Wi-Fi that hangs for up to
+/// [`limits::IDLE_TIMEOUT`] delivers everything queued meanwhile in one go.
+const BURST: f64 = 80.0;
+
+/// [`limits::MAX_MSGS_PER_SEC`] messages per second on average.
 struct RateWindow {
-    start: Instant,
-    count: u32,
+    last: Instant,
+    left: f64,
 }
 
 impl Default for RateWindow {
     fn default() -> Self {
         Self {
-            start: Instant::now(),
-            count: 0,
+            last: Instant::now(),
+            left: BURST,
         }
     }
 }
 
 impl RateWindow {
     fn allow(&mut self) -> bool {
-        if self.start.elapsed() >= Duration::from_secs(1) {
-            self.start = Instant::now();
-            self.count = 0;
-        }
-        self.count += 1;
-        self.count <= limits::MAX_MSGS_PER_SEC
+        let now = Instant::now();
+        let refill = (now - self.last).as_secs_f64() * f64::from(limits::MAX_MSGS_PER_SEC);
+        self.last = now;
+        self.left = (self.left + refill).min(BURST) - 1.0;
+        self.left >= 0.0
     }
 }
 

@@ -7,13 +7,16 @@ name: Installers
 # obs-plugin.yml in the same run (job `obs`); each setup builds its app first
 # and only then waits for its plugin, so the two builds overlap. `pnpm release` takes the run for the commit
 # it releases, once all of it finished green. All unsigned: nothing here holds
-# the update signing key or any other secret. The files the updater runs are
+# the update signing key. The files the updater runs are
 # signed by `pnpm release`, next to the key, after it downloads them from here.
 #
 # On main, not on the tag: a tag's run can only read main's caches, so a
 # tag-only workflow compiled every dependency from scratch for every release.
 # Building on main keeps the caches warm, and by the time the release commit
 # is tagged its setups are mostly built.
+#
+# The one secret here is NYU_TOKEN, read-only for the private repository with
+# Nyu's painted pictures. Without it everything builds the same, just without Nyu.
 
 on:
   push:
@@ -49,6 +52,8 @@ jobs:
     uses: ./.github/workflows/obs-plugin.yml
     permissions:
       contents: read
+    secrets:
+      NYU_TOKEN: ${{ secrets.NYU_TOKEN }}
 
   check:
     name: Check (${{ matrix.os }})
@@ -168,6 +173,17 @@ jobs:
         with:
           key: ${{ matrix.name }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Nyu's pictures
+        id: nyu
+        uses: MinifyX/UwUSuite-Design/.github/actions/nyu-assets@0de20ae7e323ddb30dee1b5a9569392165aba0af # v2.7.0
+        with:
+          token: ${{ secrets.NYU_TOKEN }}
+          path: apps/desktop/public/nyu
+      - name: Nyu for the setup too
+        if: steps.nyu.outputs.found == 'true'
+        shell: bash
+        run: mkdir -p apps/setup/public && cp -R apps/desktop/public/nyu apps/setup/public/
 
       - name: Build the setup
         shell: bash

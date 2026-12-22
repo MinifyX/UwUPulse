@@ -1,7 +1,7 @@
 // The installer speaks like UwUPulse's default, playful tone, in German or English.
 
 const de = {
-  welcomeTitle: 'Hallo! Ich bin Nyu',
+  welcomeTitle: 'Willkommen bei UwUPulse',
   welcomeBody: 'Ich richte UwUPulse in ein paar Sekunden auf deinem {computer} ein.',
   againTitle: 'Schön, dich wiederzusehen!',
   againBody:
@@ -32,9 +32,9 @@ const de = {
     'Ich schließe es kurz, damit ich weitermachen kann. Das Overlay pausiert so lange, eine laufende Aufzeichnung wird beendet.',
   closeAndContinue: 'Schließen und weiter',
   back: 'Zurück',
-  progressInstall: 'Nyu richtet alles ein …',
-  progressUpdate: 'Nyu bringt UwUPulse auf den neuesten Stand …',
-  progressUninstall: 'Nyu räumt auf …',
+  progressInstall: 'Ich richte alles ein …',
+  progressUpdate: 'Ich bringe UwUPulse auf den neuesten Stand …',
+  progressUninstall: 'Ich räume auf …',
   quotes: [
     'Zählt Herzschläge …',
     'Zieht den Brustgurt straff …',
@@ -80,7 +80,7 @@ const de = {
 };
 
 const en: typeof de = {
-  welcomeTitle: "Hi! I'm Nyu",
+  welcomeTitle: 'Welcome to UwUPulse',
   welcomeBody: "I'll set up UwUPulse on your {computer} in a few seconds.",
   againTitle: 'Nice to see you again!',
   againBody:
@@ -110,9 +110,9 @@ const en: typeof de = {
     "I'll close it for a moment so I can carry on. The overlay pauses meanwhile, and a running recording ends.",
   closeAndContinue: 'Close and continue',
   back: 'Back',
-  progressInstall: 'Nyu is setting everything up …',
-  progressUpdate: 'Nyu is bringing UwUPulse up to date …',
-  progressUninstall: 'Nyu is tidying up …',
+  progressInstall: 'Setting everything up …',
+  progressUpdate: 'Bringing UwUPulse up to date …',
+  progressUninstall: 'Tidying up …',
   quotes: [
     'Counting heartbeats …',
     'Tightening the chest strap …',

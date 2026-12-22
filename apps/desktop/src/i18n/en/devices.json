@@ -32,6 +32,6 @@
   "iPhones mit Apple Watch und Bluetooth-Brustgurte.": "iPhones with an Apple Watch, and Bluetooth chest straps.",
   "{name}: {reason}": "{name}: {reason}",
   "Öffne UwUPulse auf dem iPhone und scanne den QR-Code. Ohne Kamera geht es auch per Code-Vergleich.": "Open UwUPulse on the iPhone and scan the QR code. Without a camera, comparing a code works too.",
-  "„Mit Computer koppeln“ wählen und den Code scannen.": "Choose “Pair with computer” and scan the code.",
+  "Unter „Computer“ auf „QR-Code scannen“ tippen und den Code scannen.": "Under “Desktops”, tap “Scan QR code” and scan the code.",
   "„{name}“ muss danach neu gekoppelt werden, bevor es wieder Werte schicken kann.": "“{name}” must be paired again before it can send values."
 }

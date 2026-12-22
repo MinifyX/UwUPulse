@@ -49,8 +49,8 @@ export function HrGraph({
       <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--uwu-pink)" stopOpacity="0.28" />
-            <stop offset="1" stopColor="var(--uwu-pink)" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--uwu-accent)" stopOpacity="0.28" />
+            <stop offset="1" stopColor="var(--uwu-accent)" stopOpacity="0" />
           </linearGradient>
         </defs>
         {bands.map((z, i) => {
