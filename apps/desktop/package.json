@@ -1,6 +1,6 @@
 {
   "name": "@uwupulse/desktop",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -17,7 +17,7 @@
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
     "@tauri-apps/plugin-clipboard-manager": "^2.0.0",
-    "@uwusuite/design": "https://github.com/MinifyX/UwUSuite-Design/releases/download/v2.7.0/uwusuite-design-2.7.0.tgz",
+    "@uwusuite/design": "https://github.com/MinifyX/UwUSuite-Design/releases/download/v2.9.1/uwusuite-design-2.9.1.tgz",
     "lucide-react": "^1.52.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

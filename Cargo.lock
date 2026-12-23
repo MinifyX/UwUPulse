@@ -5422,15 +5422,15 @@ dependencies = [
 
 [[package]]
 name = "uwu-macos"
-version = "1.8.1"
-source = "git+https://github.com/MinifyX/UwUSuite-Design?tag=v1.8.1#5e7092d90506fb4b867ba60ca01273b387f17f73"
+version = "2.9.1"
+source = "git+https://github.com/MinifyX/UwUSuite-Design?tag=v2.9.1#b9d4d24ac024437569a2ecf0d3cfccd7f7d6e9e4"
 dependencies = [
  "objc2",
 ]
 
 [[package]]
 name = "uwupulse-core"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -5460,7 +5460,7 @@ dependencies = [
 
 [[package]]
 name = "uwupulse-desktop"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "base64 0.22.1",
  "log",
@@ -5486,7 +5486,7 @@ dependencies = [
 
 [[package]]
 name = "uwupulse-obs"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "log",
  "parking_lot",
@@ -5498,7 +5498,7 @@ dependencies = [
 
 [[package]]
 name = "uwupulse-proto"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "base64 0.22.1",
  "chacha20poly1305",
@@ -5515,7 +5515,7 @@ dependencies = [
 
 [[package]]
 name = "uwupulse-setup"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "getrandom 0.3.4",
  "libc",
