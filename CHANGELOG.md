@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Desktop and setup follow @uwusuite/design 2.9.1.
+- A pairing request now shows Nyu with a heart, UwUPulse's own Nyu pose.
+
 ## 1.2.0
 
 New look

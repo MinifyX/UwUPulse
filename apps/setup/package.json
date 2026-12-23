@@ -1,6 +1,6 @@
 {
   "name": "@uwupulse/setup",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -15,6 +15,7 @@
     "@tauri-apps/api": "^2.11.1",
     "@uwusuite/design": "https://github.com/MinifyX/UwUSuite-Design/releases/download/v2.9.1/uwusuite-design-2.9.1.tgz",
     "clsx": "^2.1.1",
+    "lucide-react": "^1.52.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

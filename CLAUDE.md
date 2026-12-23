@@ -1,6 +1,6 @@
 # UwUPulse
 
-Herzfrequenz von Apple Watch / BLE-Gurten komplett lokal an den Desktop (OBS-Overlay, Aufzeichnung, lokale API). Tauri 2 + React/TS, Rust-Core, iOS/watchOS in Swift. MIT. Version `1.2.0`.
+Herzfrequenz von Apple Watch / BLE-Gurten komplett lokal an den Desktop (OBS-Overlay, Aufzeichnung, lokale API). Tauri 2 + React/TS, Rust-Core, iOS/watchOS in Swift. MIT. Version `1.2.1`.
 
 ## Layout
 - `crates/uwupulse-proto`: Link-Protokoll (Handshake, Krypto, Frames), BLE-HR-Parser, keine I/O
