@@ -1,4 +1,4 @@
-import { loadNyuPoses } from '@uwusuite/design';
+import { loadNyuPoses, NYU_APP_POSES } from '@uwusuite/design';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
@@ -11,7 +11,7 @@ prepareDocument();
 
 // Nyu's painted poses come with the release build (private repository, never
 // in this one); without them there is simply no Nyu.
-void loadNyuPoses(`${import.meta.env.BASE_URL}nyu/`);
+void loadNyuPoses(`${import.meta.env.BASE_URL}nyu/`, { app: NYU_APP_POSES.UwUPulse });
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');

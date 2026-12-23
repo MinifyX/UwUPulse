@@ -5422,8 +5422,8 @@ dependencies = [
 
 [[package]]
 name = "uwu-macos"
-version = "1.8.1"
-source = "git+https://github.com/MinifyX/UwUSuite-Design?tag=v1.8.1#5e7092d90506fb4b867ba60ca01273b387f17f73"
+version = "2.9.1"
+source = "git+https://github.com/MinifyX/UwUSuite-Design?tag=v2.9.1#b9d4d24ac024437569a2ecf0d3cfccd7f7d6e9e4"
 dependencies = [
  "objc2",
 ]
