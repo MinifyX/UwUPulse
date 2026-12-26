@@ -58,7 +58,7 @@ struct AboutView: View {
                 Link("Privacy policy", destination: ProjectLink.privacy)
                 Link("Help and feedback", destination: ProjectLink.support)
                 Link("Source code", destination: ProjectLink.source)
-                LabeledContent("License", value: "MIT")
+                LabeledContent("License", value: "GPL-3.0")
             } header: {
                 SectionHeader("UwUPulse")
             } footer: {

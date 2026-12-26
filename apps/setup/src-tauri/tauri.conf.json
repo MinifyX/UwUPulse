@@ -30,7 +30,7 @@
   "bundle": {
     "active": false,
     "publisher": "UwUPulse",
-    "copyright": "MIT",
+    "copyright": "GPL-3.0-or-later",
     "icon": [
       "../../desktop/src-tauri/icons/32x32.png",
       "../../desktop/src-tauri/icons/128x128.png",

@@ -64,7 +64,7 @@ export function aurFiles({ version, sums }) {
     `\turl = ${url}`,
     '\tarch = x86_64',
     '\tarch = aarch64',
-    '\tlicense = MIT',
+    '\tlicense = GPL-3.0-or-later',
     '\tdepends = webkit2gtk-4.1',
     '\tdepends = gtk3',
     '\tdepends = dbus',

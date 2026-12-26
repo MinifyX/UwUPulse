@@ -2,7 +2,7 @@
 
 Herzfrequenz von der Apple Watch (und BLE-Brustgurten) **komplett lokal** an den Desktop: OBS-Overlay, Aufzeichnung, offene lokale API. Keine Cloud, kein Konto.
 
-Entscheidungen (2026-10-30): UwUSuite-App, MIT-Lizenz, Tauri-Desktop (macOS/Windows/Linux), iOS 18 / watchOS 11, App Store + Open Source, Sessions nur auf dem Desktop (SQLite), Overlay mit Presets + Editor + Custom CSS, BLE-Gurte an iPhone **oder** Desktop, Kopplung per QR oder Code-Vergleich, API im LAN mit Token.
+Entscheidungen (2026-10-30): UwUSuite-App, GPL-3.0-or-later (bis 1.2.1 MIT), Tauri-Desktop (macOS/Windows/Linux), iOS 18 / watchOS 11, App Store + Open Source, Sessions nur auf dem Desktop (SQLite), Overlay mit Presets + Editor + Custom CSS, BLE-Gurte an iPhone **oder** Desktop, Kopplung per QR oder Code-Vergleich, API im LAN mit Token.
 
 ## Architektur
 

@@ -613,7 +613,7 @@ function AboutCard() {
         <p className="about-version">{t('Version {version}', { version: APP_VERSION || '–' })}</p>
         <p className="about-text">
           {t(
-            'Freie Software unter der MIT-Lizenz. Kein Tracking, kein Konto, deine Herzfrequenz bleibt lokal.',
+            'Freie Software unter der GPL. Kein Tracking, kein Konto, deine Herzfrequenz bleibt lokal.',
           )}
         </p>
         <div className="about-actions">

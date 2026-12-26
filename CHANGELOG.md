@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The license is now GPL-3.0-or-later instead of MIT. Versions up to 1.2.1 stay under MIT.
+
 ## 1.2.1
 
 - Desktop and setup follow @uwusuite/design 2.9.1.

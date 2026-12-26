@@ -60,8 +60,8 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "copyright": "MIT",
-    "license": "MIT",
+    "copyright": "GPL-3.0-or-later",
+    "license": "GPL-3.0-or-later",
     "shortDescription": "Live heart rate overlay for streams",
     "longDescription": "Shows your heart rate from an Apple Watch (through the iPhone app) or a Bluetooth chest strap as an overlay for OBS and other streaming tools, and records sessions.",
     "linux": {
