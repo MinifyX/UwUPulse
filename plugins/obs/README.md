@@ -121,7 +121,7 @@ Uninstalling the plugin leaves this folder in place.
 
 ## Licence
 
-The plugin's source code is MIT, like the rest of UwUPulse. The built plugin links libobs, which is GPL-2.0-or-later, so a distributed plugin binary falls under the GPL. The complete source for it is this repository.
+The plugin's source code is GPL-3.0-or-later, like the rest of UwUPulse. That fits libobs, which is GPL-2.0-or-later and which the built plugin links. The complete source is this repository.
 
 ## Open points
 

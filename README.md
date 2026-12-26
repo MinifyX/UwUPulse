@@ -73,4 +73,4 @@ cd apple && ./scripts/build.sh
 
 ## License
 
-[MIT](LICENSE) © Lorin (MinifyX). Part of the UwUSuite.
+[GPL-3.0-or-later](LICENSE) © Lorin (MinifyX). Part of the UwUSuite.

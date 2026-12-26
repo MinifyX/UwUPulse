@@ -21,6 +21,6 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>12.0</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>MIT License, see LICENSE</string>
+	<string>GPL-3.0-or-later, see LICENSE</string>
 </dict>
 </plist>

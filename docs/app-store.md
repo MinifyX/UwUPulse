@@ -47,7 +47,7 @@ Texte für App Store Connect (App-ID 6828874328). Sprachen: Englisch (Primär), 
 > • Everything stays in your local network, end-to-end encrypted between your devices
 > • No server, no account, no tracking, no ads
 > • Nothing is saved to Apple Health
-> • Open source (MIT): github.com/MinifyX/UwUPulse
+> • Open source (GPL): github.com/MinifyX/UwUPulse
 >
 > WORKS WITH
 > • Apple Watch (watchOS 11 or later). Live heart rate on the Watch runs as a workout, so it can count toward your Exercise ring
@@ -86,7 +86,7 @@ Texte für App Store Connect (App-ID 6828874328). Sprachen: Englisch (Primär), 
 > • Alles bleibt im lokalen Netzwerk, Ende-zu-Ende verschlüsselt zwischen deinen Geräten
 > • Kein Server, kein Konto, kein Tracking, keine Werbung
 > • Nichts wird in Apple Health gespeichert
-> • Open Source (MIT): github.com/MinifyX/UwUPulse
+> • Open Source (GPL): github.com/MinifyX/UwUPulse
 >
 > FUNKTIONIERT MIT
 > • Apple Watch (ab watchOS 11). Der Live-Puls läuft auf der Watch als Training und kann deshalb für deinen Trainingsring zählen
